@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FCチケット受付一覧</title>
+<title>HP! ライブ情報</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="ファンクラブのチケット受付のお知らせを一覧にしたページ。受付期間・申込締切・公演日・開場/開演時間・会場をカードで並べ、締切の近い順に並べ替えや種別での絞り込み、申込済みのチェックができる。ピンクの帯の見出しと、締切までの残り日数を大きく示す受付スケジュール表。開くたびに公開データから最新の一覧を読み込む。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,7 +103,7 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
 </head>
 <body>
 <header><div class="in">
-  <h1>FCチケット受付一覧</h1>
+  <h1>HP! ライブ情報</h1>
   <p class="meta">Hello! Project オフィシャルファンクラブのお知らせ（<a href="https://x.com/ufi_fc">@ufi_fc</a> の告知元）から受付記事だけを抽出 ・ 最終確認 <span id="upd">—</span> <span id="src"></span> <button type="button" id="live" class="mini" hidden>最新を取得</button></p>
   <p class="meta" id="ntf"></p>
   <div class="kpi" id="kpi"></div>
