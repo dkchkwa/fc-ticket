@@ -362,7 +362,7 @@ function watchLine(now){
     const names=data.filter(e=>want.includes(e.uid)).map(e=>`- ${showName(e.title)}（締切 ${fmtD(e.apply_end)}）`).join('\n')||'- なし（リマインドを停止）';
     const body=`このまま「Create」を押すと、検討中リマインドの対象が保存されます。\n\n${names}\n\n<!-- fc-watch ${JSON.stringify(want)} -->\n`;
     const url=`${REPO}/issues/new?title=${encodeURIComponent('検討中リマインドの更新')}&body=${encodeURIComponent(body)}`;
-    h+=` <b>※印の変更が未反映（${want.length}件）</b> <a class="mini" id="watchGo" href="${esc(url)}" target="_blank" rel="noopener">GitHubで反映</a>`;
+    h+=` <a class="mini" id="watchGo" href="${esc(url)}" target="_blank" rel="noopener">GitHubで反映</a>`;
   }
   $('#watch').innerHTML=h;
   const go=$('#watchGo');if(go)go.addEventListener('click',()=>{store.set('fc.watchPend',{at:Date.now(),v:want});setTimeout(()=>watchLine(new Date()),0)});
