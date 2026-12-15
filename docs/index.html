@@ -217,13 +217,6 @@ function status(e,now){
   return{key:'closed',label:'締切済み',deadline:b};
 }
 
-function gcal(e,s){
-  if(!s.deadline)return'';
-  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const end=s.deadline,start=new Date(end.getTime()-30*60000);
-  const p=new URLSearchParams({action:'TEMPLATE',text:`【締切】${e.title.replace(/^.*?([「『])/,'$1')}`,dates:`${z(start)}/${z(end)}`,details:e.url});
-  return `https://calendar.google.com/calendar/render?${p}`;
-}
 
 const L=u=>u;
 const pair=(u,label,main)=>`<span class="pair"><a class="btn ${main?'p':''}" href="${esc(L(u))}" target="_blank" rel="noopener">${esc(label)}</a></span>`;
@@ -241,7 +234,6 @@ function card(e,now){
     ['当落確認',e.lottery_start?fmtDT(e.lottery_start)+' 〜':''],
     ['入金締切',e.payment_deadline?fmtDT(e.payment_deadline.slice(0,10)):''],
     ['料金',e.price],['出演',e.cast]].filter(f=>f[1]);
-  const g=gcal(e,s);
   const when=s.key==='soon'?'開始：'+fmtDT(e.apply_start):e.kind==='当日券'?'公演日：'+fmtD(e.shows.map(x=>x.date).sort().pop()):(e.apply_end?'締切：'+fmtDT(e.apply_end):'');
   const ds=[...new Set(e.shows.map(x=>x.date))].sort(),vs=[...new Set(e.shows.map(x=>x.venue).filter(Boolean))];
   const brief=ds.length?`<span><b>${esc(fmtD(ds[0]))}</b>${ds.length>1?` 〜 ${esc(fmtD(ds[ds.length-1]))}（${ds.length}日）`:''}</span><span>${esc(vs[0]||'会場は記事参照')}${vs.length>1?` ほか${vs.length-1}会場`:''}</span>`
@@ -267,7 +259,6 @@ function card(e,now){
       ${pair(e.url,'お知らせ記事')}
       ${pair(e.x_search_url,'Xの投稿')}
       ${e.images.map((u,i)=>`<a class="btn" href="${esc(L(u))}" target="_blank" rel="noopener">日程表（画像${e.images.length>1?i+1:''}）</a>`).join('')}
-      ${g&&s.key!=='closed'?`<a class="btn" href="${esc(L(g))}" target="_blank" rel="noopener">締切をカレンダーへ</a>`:''}
       <label class="mine"><input type="checkbox" data-uid="${esc(e.uid)}" ${mine[e.uid]?'checked':''}>申込済み</label>
     </div>
   </div></details>`;
