@@ -54,10 +54,10 @@ main{padding:14px max(4vw,16px) 48px}
 .dl .num{font-size:34px;font-weight:900;line-height:1}
 .dl .unit{font-size:13px}
 .dl .when{font-size:13px;margin-top:4px}
-/* 締切72時間以内の欄はグループの色で塗る */
-.hot .dl{background:var(--dc,var(--hot));color:var(--di,#fff)}.card.hot .dl .lab,.card.hot .dl .num{color:var(--di,#fff)}
-.card.hot.wh .dl{border-right:1px solid var(--line)}
-.st-o .dl .num{color:var(--pink)}
+/* 締切までの欄はグループの色で塗る（複数グループは濃い青） */
+.card .dl{background:var(--dc,var(--soft));color:var(--di,var(--ink))}.card .dl .lab,.card .dl .num{color:var(--di,var(--ink))}
+.card.wh .dl{border-right:1px solid var(--line)}
+
 .body{padding:12px 16px 14px;margin-left:112px;border-top:1px dashed var(--line)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
 .tag{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
@@ -141,10 +141,11 @@ const ST=[['active','受付中・受付前'],['open','受付中のみ'],['all','
 const TY=[['all','すべて'],['コンサート','コンサート'],['バースデー/FCイベント','バースデー/FCイベント'],['当日券','当日券']];
 // [表示名, 判定に使う文字列, 色, 文字色]
 const GROUPS=[
- ['モーニング娘。',/モーニング娘/,'#e2231a'],['アンジュルム',/アンジュルム/,'#1f8ad3'],['Juice=Juice',/Juice\s*=\s*Juice/i,'#7563ae'],
+ ['モーニング娘。',/モーニング娘/,'#e2231a'],['アンジュルム',/アンジュルム/,'#4aa7e6'],['Juice=Juice',/Juice\s*=\s*Juice/i,'#7563ae'],
  ['つばきファクトリー',/つばきファクトリー/,'#ef8dbf'],['BEYOOOOONDS',/BEYOOOOONDS/i,'#1d9a3e'],['OCHA NORMA',/OCHA\s*NORMA/i,'#f28a1c'],
  ['ロージークロニクル',/ロージークロニクル/,'#f2cf22','#3a2f00'],['ハロプロ研修生',/(ハロプロ|Hello! Project\s*)研修生(?!北海道)/,'#8dc657','#1f3a0c'],
  ['ハロプロ研修生北海道',/研修生北海道/,'#ffffff','#22131b'],['OG・その他',null,'#6b6570']];
+const MULTI='#1b3270'; // 複数グループが出る公演の色（濃い青）
 const GC=Object.fromEntries(GROUPS.map(g=>[g[0],g]));
 const groupsOf=e=>e._g||(e._g=(()=>{const t=e.title+' '+(e.cast||'');const g=GROUPS.filter(x=>x[1]&&x[1].test(t)).map(x=>x[0]);return g.length?g:['OG・その他']})());
 const gStyle=n=>{const g=GC[n];return `--gc:${g[2]};--gi:${g[3]||'#fff'}${n==='ハロプロ研修生北海道'?';border-color:var(--line)':''}`};
@@ -192,7 +193,7 @@ function card(e,now){
   const s=e._s;
   const hrs=s.deadline?(s.deadline-now)/36e5:null;
   const hot=s.key==='open'&&hrs!==null&&hrs<=72;
-  let num='—',unit='',lab=s.label;
+  let num='',unit='',lab=s.label;
   if(s.key==='soon'){const d=Math.ceil((day(s.start)-day(now))/864e5);num=d<=0?'今日':d;unit=d<=0?'受付開始':'日後に開始'}
   else if(s.deadline&&s.key!=='closed'){const d=Math.round((day(s.deadline)-day(now))/864e5);if(d<=0){num=Math.max(0,Math.floor(hrs));unit='時間';lab=e.kind==='当日券'?'当日':'締切まで'}else{num=d;unit='日';lab=e.kind==='当日券'?'公演まで':'締切まで'}}
   const shows=e.shows.length?e.shows.map(x=>`<li><span class="d">${esc(fmtD(x.date))}</span><span>${esc(x.venue||'会場は記事参照')}${x.times.length?`<br><span class="t">${x.times.map(t=>[t.open&&'開場 '+t.open,t.start&&'開演 '+t.start].filter(Boolean).join(' / ')).map(esc).join('　|　')}</span>`:''}</span></li>`).join('')
@@ -207,13 +208,13 @@ function card(e,now){
   const ds=[...new Set(e.shows.map(x=>x.date))].sort(),vs=[...new Set(e.shows.map(x=>x.venue).filter(Boolean))];
   const brief=ds.length?`<span><b>${esc(fmtD(ds[0]))}</b>${ds.length>1?` 〜 ${esc(fmtD(ds[ds.length-1]))}（${ds.length}日）`:''}</span><span>${esc(vs[0]||'会場は記事参照')}${vs.length>1?` ほか${vs.length-1}会場`:''}</span>`
     :`<span>日程・会場は記事の日程表を参照</span>`;
-  const gs=groupsOf(e),g0=gs.length>=5?null:GC[gs[0]];
-  const dc=g0?`--dc:${g0[2]};--di:${g0[3]||'#fff'}`:'--dc:var(--ink);--di:var(--bg)';
+  const gs=groupsOf(e),g0=gs.length>1?null:GC[gs[0]];
+  const dc=g0?`--dc:${g0[2]};--di:${g0[3]||'#fff'}`:`--dc:${MULTI};--di:#fff`;
   return `<details class="card ${hot?'hot':''} ${g0&&g0[0]==='ハロプロ研修生北海道'?'wh':''} ${s.key==='open'?'st-o':''} ${mine[e.uid]?'done':''}" style="${dc}" data-uid="${esc(e.uid)}" ${opened.has(e.uid)?'open':''}>
   <summary class="sum">
   <div class="dl"><span class="lab">${esc(lab)}</span><span class="num">${esc(num)}</span><span class="unit">${esc(unit)}</span><span class="when">${esc(when)}</span></div>
   <div class="head">
-    <div class="gt"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${groupsOf(e).length>=5?'<span class="g" style="--gc:var(--ink);--gi:var(--bg)">Hello! Project 全グループ</span>':groupsOf(e).map(gTag).join('')}</div>
+    <div class="gt"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${groupsOf(e).length>=5?'<span class="g" style="--gc:${MULTI};--gi:#fff">Hello! Project 全グループ</span>':groupsOf(e).map(gTag).join('')}</div>
     <h2 title="${esc(e.title)}">${esc(showName(e.title))}</h2>
     <p class="brief">${brief}${mine[e.uid]?'<span class="donetag">申込済み</span>':''}</p>
     <span class="chev" aria-hidden="true"></span>
