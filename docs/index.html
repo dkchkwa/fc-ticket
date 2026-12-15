@@ -242,7 +242,7 @@ function card(e,now){
     ['入金締切',e.payment_deadline?fmtDT(e.payment_deadline.slice(0,10)):''],
     ['料金',e.price],['出演',e.cast]].filter(f=>f[1]);
   const g=gcal(e,s);
-  const when=s.key==='soon'?'開始 '+fmtDT(e.apply_start):e.kind==='当日券'?fmtD(e.shows.map(x=>x.date).sort().pop()):(e.apply_end?fmtDT(e.apply_end):'');
+  const when=s.key==='soon'?'開始：'+fmtDT(e.apply_start):e.kind==='当日券'?'公演日：'+fmtD(e.shows.map(x=>x.date).sort().pop()):(e.apply_end?'締切：'+fmtDT(e.apply_end):'');
   const ds=[...new Set(e.shows.map(x=>x.date))].sort(),vs=[...new Set(e.shows.map(x=>x.venue).filter(Boolean))];
   const brief=ds.length?`<span><b>${esc(fmtD(ds[0]))}</b>${ds.length>1?` 〜 ${esc(fmtD(ds[ds.length-1]))}（${ds.length}日）`:''}</span><span>${esc(vs[0]||'会場は記事参照')}${vs.length>1?` ほか${vs.length-1}会場`:''}</span>`
     :`<span>日程・会場は記事の日程表を参照</span>`;
