@@ -10,9 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#1a1016);--ink:light-dark(#22131b,#f7eaf0);--mute:light-dark(#6d5662,#bfa6b2);
---pink:#e4007f;--band:light-dark(#e4007f,#5c0f38);--band-ink:#fff;--soft:light-dark(#fff0f7,#2a1822);
---line:light-dark(#f0d3e2,#43293a);--hot:light-dark(#c4002f,#ff6b8a);--ok:light-dark(#00745c,#5fd3b4);--card:light-dark(#fff,#221520)}
+--bg:light-dark(#fff,#0f1521);--ink:light-dark(#101b2e,#e8eef8);--mute:light-dark(#56627a,#a6b2c6);
+--pink:#0061d5;--band:light-dark(#0061d5,#0d2f66);--band-ink:#fff;--soft:light-dark(#eef4fd,#18223a);
+--line:light-dark(#d3e0f3,#2b3a55);--hot:light-dark(#c4002f,#ff6b8a);--ok:light-dark(#00745c,#5fd3b4);--card:light-dark(#fff,#172033)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -165,7 +165,7 @@ const GROUPS=[
  ['モーニング娘。',/モーニング娘/,'#e2231a'],['アンジュルム',/アンジュルム/,'#4aa7e6'],['Juice=Juice',/Juice\s*=\s*Juice/i,'#7563ae'],
  ['つばきファクトリー',/つばきファクトリー/,'#ef8dbf'],['BEYOOOOONDS',/BEYOOOOONDS/i,'#1d9a3e'],['OCHA NORMA',/OCHA\s*NORMA/i,'#f28a1c'],
  ['ロージークロニクル',/ロージークロニクル/,'#f2cf22','#3a2f00'],['ハロプロ研修生',/(ハロプロ|Hello! Project\s*)研修生(?!北海道)/,'#8dc657','#1f3a0c'],
- ['ハロプロ研修生北海道',/研修生北海道/,'#ffffff','#22131b'],['OG・その他',null,'#6b6570']];
+ ['ハロプロ研修生北海道',/研修生北海道/,'#ffffff','#101b2e'],['OG・その他',null,'#6b6570']];
 const MULTI='#1b3270'; // 複数グループが出る公演の色（濃い青）
 const GC=Object.fromEntries(GROUPS.map(g=>[g[0],g]));
 const groupsOf=e=>e._g||(e._g=(()=>{const t=e.title+' '+(e.cast||'');const g=GROUPS.filter(x=>x[1]&&x[1].test(t)).map(x=>x[0]);return g.length?g:['OG・その他']})());
