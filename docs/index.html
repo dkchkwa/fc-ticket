@@ -53,7 +53,7 @@ main{padding:14px max(4vw,16px) 48px}
 .dl .lab{font-size:13px;color:var(--mute)}
 .dl .num{font-size:34px;font-weight:900;line-height:1}
 .dl .unit{font-size:13px}
-.dl .when{font-size:15px;font-weight:700;margin-top:6px;line-height:1.3}
+.dl .when{font-size:13px;font-weight:700;margin-top:6px;line-height:1.3}
 /* 締切までの欄はグループの色で塗る（複数グループは濃い青） */
 .card .dl{background:var(--dc,var(--soft));color:var(--di,var(--ink))}.card .dl .lab,.card .dl .num{color:var(--di,var(--ink))}
 .card.wh .dl{border-right:1px solid var(--line)}
@@ -84,7 +84,7 @@ label.mine{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 label.mine input{width:20px;height:20px;accent-color:var(--pink)}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
 details.src{margin-top:28px;font-size:14px;color:var(--mute)}
-@media(max-width:560px){.bar{position:static}.sum{grid-template-columns:1fr}.body{margin-left:0}.dl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px;padding:10px 16px;text-align:left}.dl .when{margin:0 0 0 auto;font-size:20px}.shows li{grid-template-columns:1fr;gap:0}}
+@media(max-width:560px){.bar{position:static}.sum{grid-template-columns:1fr}.body{margin-left:0}.dl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px;padding:10px 16px;text-align:left}.dl .when{margin:0 0 0 auto;font-size:15px}.shows li{grid-template-columns:1fr;gap:0}}
 @media(prefers-reduced-motion:no-preference){.chip,.btn{transition:background .15s}.chev{transition:transform .15s}}
 </style>
 </head>
@@ -162,8 +162,9 @@ const opened=new Set();
 // 表示・日数計算は閲覧環境に関係なく日本時間で行う
 const J=d=>new Date(new Date(d).getTime()+9*36e5);
 const day=d=>{const x=J(d);return Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate())};
-const fmtD=s=>{if(!s)return'';const [y,m,d]=s.slice(0,10).split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${y}/${m}/${d}(${WD[w]})`};
-const fmtDT=s=>{if(!s)return'—';const d=J(s.length>10?s:s+'T00:00:00+09:00');const t=s.length>10?` ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2,'0')}`:'';return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${WD[d.getUTCDay()]})${t}`};
+const P2=n=>String(n).padStart(2,'0');const HM=t=>String(t).replace(/^(\d):/,'0$1:');
+const fmtD=s=>{if(!s)return'';const [y,m,d]=s.slice(0,10).split('-').map(Number);return `${y}/${P2(m)}/${P2(d)}`};
+const fmtDT=s=>{if(!s)return'—';const d=J(s.length>10?s:s+'T00:00:00+09:00');const t=s.length>10?` ${P2(d.getUTCHours())}:${P2(d.getUTCMinutes())}`:'';return `${d.getUTCFullYear()}/${P2(d.getUTCMonth()+1)}/${P2(d.getUTCDate())}${t}`};
 
 function status(e,now){
   const ds=e.shows.map(s=>s.date).sort();
@@ -193,7 +194,7 @@ function card(e,now){
   let num='',unit='',lab=s.label;
   if(s.key==='soon'){const d=Math.ceil((day(s.start)-day(now))/864e5);num=d<=0?'今日':d;unit=d<=0?'受付開始':'日後に開始'}
   else if(s.deadline&&s.key!=='closed'){const d=Math.round((day(s.deadline)-day(now))/864e5);if(d<=0){num=Math.max(0,Math.floor(hrs));unit='時間';lab=e.kind==='当日券'?'当日':'締切まで'}else{num=d;unit='日';lab=e.kind==='当日券'?'公演まで':'締切まで'}}
-  const shows=e.shows.length?e.shows.map(x=>`<li><span class="d">${esc(fmtD(x.date))}</span><span>${esc(x.venue||'会場は記事参照')}${x.times.length?`<br><span class="t">${x.times.map(t=>[t.open&&'開場 '+t.open,t.start&&'開演 '+t.start].filter(Boolean).join(' / ')).map(esc).join('　|　')}</span>`:''}</span></li>`).join('')
+  const shows=e.shows.length?e.shows.map(x=>`<li><span class="d">${esc(fmtD(x.date))}</span><span>${esc(x.venue||'会場は記事参照')}${x.times.length?`<br><span class="t">${x.times.map(t=>[t.open&&'開場 '+HM(t.open),t.start&&'開演 '+HM(t.start)].filter(Boolean).join(' / ')).map(esc).join('　|　')}</span>`:''}</span></li>`).join('')
     :`<li><span class="d">日程</span><span>${e.images.length?'記事内の日程表（画像）を参照':esc((e.schedule_text||[]).join(' ')||'記事参照')}</span></li>`;
   const facts=[
     ['申込期間',e.apply_start||e.apply_end?`${fmtDT(e.apply_start)} 〜 ${fmtDT(e.apply_end)}`:(e.kind==='当日券'?'公演当日に会場で販売':e.apply_text)],
