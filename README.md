@@ -9,7 +9,7 @@ Hello! Project オフィシャルファンクラブの X（@ufi_fc）で告知�
 ## 仕組み
 
 ```
-GitHub Actions（毎時15分・日本時間 6時〜24時）
+GitHub Actions（毎時5分・日本時間 6時〜24時）
   └ scraper/scrape.py が upfc.jp のお知らせ一覧 → 受付記事の本文を読む
       └ docs/data.json を更新してコミット
 GitHub Pages
