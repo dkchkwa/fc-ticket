@@ -23,6 +23,7 @@ header .in,main{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900}
 .meta{margin:0;font-size:14px;opacity:.92}
 .meta a{color:#fff}
+#ntf{margin-top:4px;font-size:13px}
 .mini{font:inherit;font-size:13px;min-height:32px;margin-left:6px;padding:2px 12px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
 .kpi{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
 .kpi div{display:flex;align-items:baseline;gap:8px}
@@ -92,6 +93,7 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
 <header><div class="in">
   <h1>FCチケット受付一覧</h1>
   <p class="meta">Hello! Project オフィシャルファンクラブのお知らせ（<a href="https://x.com/ufi_fc">@ufi_fc</a> の告知元）から受付記事だけを抽出 ・ 最終確認 <span id="upd">—</span> <span id="src"></span> <button type="button" id="live" class="mini" hidden>最新を取得</button></p>
+  <p class="meta" id="ntf"></p>
   <div class="kpi" id="kpi"></div>
 </div></header>
 
@@ -294,6 +296,8 @@ const note=(t,btn)=>{$('#src').textContent=t;$('#live').hidden=!btn};
 function show(j){
   data=j.entries||[];shownAt=j.checked_at||j.updated_at||'';
   $('#upd').textContent=shownAt?fmtDTT(shownAt):'—';
+  const n=j.notify,ng=n?n.groups:GROUPS.map(g=>g[0]);
+  $('#ntf').innerHTML=`🔔 Discord通知：${esc(ng.length>=GROUPS.length?'全グループ':ng.length?ng.join('、'):'停止中')} ・ <a href="https://github.com/dkchkwa/fc-ticket/actions/workflows/notify-settings.yml">通知設定を変更</a>`;
   render();if(!ticker)ticker=setInterval(render,60000);
 }
 function parseLive(r){

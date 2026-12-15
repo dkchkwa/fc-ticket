@@ -24,6 +24,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: 比較用に前回のデータを退避
+        run: cp docs/data.json "$RUNNER_TEMP/old.json" || true
       - run: python scraper/scrape.py --pages 2
       - name: 変更があればコミット
         run: |
@@ -33,3 +35,7 @@ jobs:
           git add docs/data.json docs/data.min.json
           git commit -m "data: 受付一覧を更新"
           git push
+      - name: 新しい受付をDiscordに通知
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python scraper/notify.py send "$RUNNER_TEMP/old.json" docs/data.json

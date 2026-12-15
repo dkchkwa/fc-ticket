@@ -1,0 +1,58 @@
+name: 通知設定
+
+# Actions タブ →「通知設定」→「Run workflow」でチェックを付けて実行。
+# チェックしたグループの新しい受付だけ Discord に通知する（毎回すべて指定し直し）。
+on:
+  workflow_dispatch:
+    inputs:
+      morning: {description: "モーニング娘。", type: boolean, default: true}
+      angerme: {description: "アンジュルム", type: boolean, default: true}
+      juice: {description: "Juice=Juice", type: boolean, default: true}
+      tsubaki: {description: "つばきファクトリー", type: boolean, default: true}
+      beyooooonds: {description: "BEYOOOOONDS", type: boolean, default: true}
+      ocha: {description: "OCHA NORMA", type: boolean, default: true}
+      rosy: {description: "ロージークロニクル", type: boolean, default: true}
+      kenshusei: {description: "ハロプロ研修生", type: boolean, default: true}
+      kenshusei_hokkaido: {description: "ハロプロ研修生北海道", type: boolean, default: true}
+      og: {description: "OG・その他", type: boolean, default: true}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 設定を保存してDiscordに確認メッセージを送信
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          IN_MORNING: ${{ inputs.morning }}
+          IN_ANGERME: ${{ inputs.angerme }}
+          IN_JUICE: ${{ inputs.juice }}
+          IN_TSUBAKI: ${{ inputs.tsubaki }}
+          IN_BEYOOOOONDS: ${{ inputs.beyooooonds }}
+          IN_OCHA: ${{ inputs.ocha }}
+          IN_ROSY: ${{ inputs.rosy }}
+          IN_KENSHUSEI: ${{ inputs.kenshusei }}
+          IN_KENSHUSEI_HOKKAIDO: ${{ inputs.kenshusei_hokkaido }}
+          IN_OG: ${{ inputs.og }}
+        run: python scraper/notify.py set
+      - name: コミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/notify.json docs/data.json docs/data.min.json
+          git diff --cached --quiet && exit 0
+          git commit -m "通知設定を更新"
+          git push
