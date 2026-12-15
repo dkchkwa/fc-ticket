@@ -51,7 +51,9 @@ main{padding:14px max(4vw,16px) 48px}
 .tag{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
 .tag.k{background:var(--pink);color:#fff;border-color:var(--pink)}
 .tag.st-open{background:var(--ok);color:#fff;border-color:var(--ok)}
-h2{font-size:17px;line-height:1.4;margin:2px 0 8px;font-weight:700}
+h2{font-size:19px;line-height:1.4;margin:4px 0 8px;font-weight:700}
+.ph{display:inline-block;vertical-align:2px;font-size:13px;line-height:1;padding:5px 8px;margin-right:8px;border-radius:6px;background:var(--pink);color:#fff}
+.ph-d{background:var(--ink);color:var(--bg)}
 .shows{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
 .shows li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;font-size:15px}
 .shows .d{font-weight:700}
@@ -97,6 +99,20 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
 <script>
 {
 const $=s=>document.querySelector(s);
+// 記事タイトル（例：Hello! Project会員の皆様へ、『○○』FC NEXT先行受付のお知らせ）から公演名だけを取り出す
+function showName(t){
+  let s=t.replace(/^※[^「『]*?(?=[「『])/,'').trim();
+  // 外側のカッコの組を順に取り出す（入れ子に対応）
+  const groups=[];let depth=0,start=-1,open='';
+  const pair={'「':'」','『':'』'};
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(depth===0&&pair[c]){open=c;start=i;depth=1;continue}
+    if(depth>0){if(c===open)depth++;else if(c===pair[open]){depth--;if(depth===0)groups.push({o:open,v:s.slice(start+1,i)})}}}
+  const g=groups.find(x=>x.o==='『')||groups[groups.length-1];
+  if(g)return g.v.replace(/\s+/g,' ').trim();
+  return s.replace(/^Hello! Project会員の皆様へ、/,'').replace(/★[^★]*★/g,'').replace(/(FC|ファンクラブ)?(NEXT)?先行受付.*$|当日券.*$|開催決定.*$|のお知らせ.*$/,'').trim();
+}
+const phase=e=>e.kind.startsWith('当日券')?'当日券':'受付開始';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WD='日月火水木金土';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -150,8 +166,8 @@ function card(e,now){
   return `<article class="card ${hot?'hot':''} ${s.key==='open'?'open':''} ${mine[e.uid]?'done':''}">
   <div class="dl"><span class="lab">${esc(lab)}</span><span class="num">${esc(num)}</span><span class="unit">${esc(unit)}</span><span class="when">${esc(when)}</span></div>
   <div class="body">
-    <div class="tags"><span class="tag k">${esc(e.kind)}</span><span class="tag ${s.key==='open'?'st-open':''}">${esc(s.label)}</span><span class="tag">${esc(e.show_type)}</span><span class="tag">掲載 ${esc(fmtD(e.posted))}</span></div>
-    <h2>${esc(e.title)}</h2>
+    <div class="tags"><span class="tag">${esc(e.kind)}</span><span class="tag ${s.key==='open'?'st-open':''}">${esc(s.label)}</span><span class="tag">${esc(e.show_type)}</span><span class="tag">掲載 ${esc(fmtD(e.posted))}</span></div>
+    <h2 title="${esc(e.title)}"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${esc(showName(e.title))}</h2>
     <ul class="shows">${shows}</ul>
     <dl class="facts">${facts.map(f=>`<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
     <div class="links">
