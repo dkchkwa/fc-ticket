@@ -14,6 +14,7 @@
 --line:light-dark(#f0d3e2,#43293a);--hot:light-dark(#c4002f,#ff6b8a);--ok:light-dark(#00745c,#5fd3b4);--card:light-dark(#fff,#221520)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;overflow-x:clip}
 a{color:inherit}
@@ -76,6 +77,10 @@ h2{font-size:18px;line-height:1.4;margin:0 0 4px;font-weight:700}
 .links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--pink);text-decoration:none;font-size:14px;font-weight:700;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit}
 .btn.p{background:var(--pink);color:#fff}
+.pair{display:inline-flex}.pair .btn:first-child{border-radius:10px 0 0 10px}.pair .cp{border-radius:0 10px 10px 0;border-left:0;font-weight:500;font-size:13px;padding:6px 10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;overflow-wrap:anywhere}
+#toast input{display:block;width:100%;margin-top:6px;font-size:16px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:42px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--pink)}
 label.mine{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:40px;margin-left:auto;cursor:pointer}
 label.mine input{width:20px;height:20px;accent-color:var(--pink)}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
@@ -102,8 +107,10 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
     <option value="posted">掲載が新しい順</option>
   </select>
   <input type="search" id="q" placeholder="グループ・メンバー・会場で検索" aria-label="検索">
+  <label class="chk" id="chromeWrap" hidden><input type="checkbox" id="chrome">リンクをChromeで開く</label>
 </div></div>
 
+<div id="toast" role="status" hidden></div>
 <main>
   <div class="list" id="list"><p class="empty">読み込み中…</p></div>
   <details class="src"><summary>このページについて</summary>
@@ -177,6 +184,12 @@ function gcal(e,s){
   return `https://calendar.google.com/calendar/render?${p}`;
 }
 
+// リンク＋「URLをコピー」ボタン（コピーしたURLは好きなブラウザに貼り付けて開ける）
+// Android で「リンクをChromeで開く」がオンなら、Chrome を指定する intent:// リンクに変える
+const ANDROID=/Android/i.test(navigator.userAgent);
+let chromeOn=ANDROID&&store.get('fc.chrome',false);
+const L=u=>{if(!chromeOn||!/^https?:\/\//.test(u))return u;const m=u.match(/^(https?):\/\/(.*)$/);return `intent://${m[2]}#Intent;scheme=${m[1]};package=com.android.chrome;end`};
+const pair=(u,label,main)=>`<span class="pair"><a class="btn ${main?'p':''}" href="${esc(L(u))}" target="_blank" rel="noopener">${esc(label)}</a><button type="button" class="btn cp" data-copy="${esc(u)}" aria-label="${esc(label)}のURLをコピー">URLをコピー</button></span>`;
 function card(e,now){
   const s=e._s;
   const hrs=s.deadline?(s.deadline-now)/36e5:null;
@@ -211,11 +224,11 @@ function card(e,now){
     <ul class="shows">${shows}</ul>
     <dl class="facts">${facts.map(f=>`<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
     <div class="links">
-      ${e.apply_url?`<a class="btn p" href="${esc(e.apply_url)}" target="_blank" rel="noopener">申込ページ</a>`:''}
-      <a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">お知らせ記事</a>
-      <a class="btn" href="${esc(e.x_search_url)}" target="_blank" rel="noopener">Xの投稿</a>
-      ${e.images.map((u,i)=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">日程表（画像${e.images.length>1?i+1:''}）</a>`).join('')}
-      ${g&&s.key!=='closed'?`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">締切をカレンダーへ</a>`:''}
+      ${e.apply_url?pair(e.apply_url,'申込ページ',true):''}
+      ${pair(e.url,'お知らせ記事')}
+      ${pair(e.x_search_url,'Xの投稿')}
+      ${e.images.map((u,i)=>`<a class="btn" href="${esc(L(u))}" target="_blank" rel="noopener">日程表（画像${e.images.length>1?i+1:''}）</a>`).join('')}
+      ${g&&s.key!=='closed'?`<a class="btn" href="${esc(L(g))}" target="_blank" rel="noopener">締切をカレンダーへ</a>`:''}
       <label class="mine"><input type="checkbox" data-uid="${esc(e.uid)}" ${mine[e.uid]?'checked':''}>申込済み</label>
     </div>
   </div></details>`;
@@ -224,6 +237,7 @@ function card(e,now){
 function render(){
   const now=new Date(),q=$('#q').value.trim().toLowerCase(),sort=$('#sort').value;
   data.forEach(e=>e._s=status(e,now));
+  buildPrefs(now);
   const open=data.filter(e=>e._s.key==='open'&&e.kind!=='当日券');
   const hot=open.filter(e=>e._s.deadline&&(e._s.deadline-now)/36e5<=72);
   const soon=data.filter(e=>e._s.key==='soon');
@@ -256,12 +270,30 @@ $('#grp').innerHTML='<option value="all">全グループ</option>'+GROUPS.map(g=
 $('#grp').value=GC[grp]?grp:'all';grp=$('#grp').value;paintGrp();
 $('#grp').addEventListener('change',()=>setGrp($('#grp').value));
 // データにある都道府県だけを選択肢にする
-function buildPrefs(){
-  const have=new Set(data.flatMap(prefsOf)),none=data.some(e=>!prefsOf(e).length);
-  $('#pref').innerHTML='<option value="all">全都道府県</option>'+PREFS.filter(p=>have.has(p)).map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')+(none?'<option value="none">不明（日程が画像の公演）</option>':'');
+// 47都道府県すべてを表示。受付中・受付前・当日販売の公演がない都道府県は「※公演なし」
+function buildPrefs(now=new Date()){
+  const act=data.filter(e=>{const k=status(e,now).key;return k==='open'||k==='soon'||k==='unknown'});
+  const cnt=p=>act.filter(e=>p==='none'?!prefsOf(e).length:prefsOf(e).includes(p)).length;
+  const opt=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+  const html=opt('all','全都道府県')+PREFS.map(p=>{const n=cnt(p);return opt(p,n?`${p}（${n}件）`:`${p} ※公演なし`)}).join('')+opt('none',`不明・日程が画像（${cnt('none')}件）`);
+  if($('#pref').innerHTML!==html){$('#pref').innerHTML=html}
   $('#pref').value=[...$('#pref').options].some(o=>o.value===pref)?pref:'all';pref=$('#pref').value;
 }
 $('#pref').addEventListener('change',()=>{pref=$('#pref').value;store.set('fc.pref',pref);render()});
+if(ANDROID){$('#chromeWrap').hidden=false;$('#chrome').checked=chromeOn}
+$('#chrome').addEventListener('change',()=>{chromeOn=$('#chrome').checked;store.set('fc.chrome',chromeOn);render()});
+let toastT;
+function toast(msg,url){
+  const t=$('#toast');t.textContent=msg;
+  if(url){const i=document.createElement('input');i.readOnly=true;i.value=url;t.append(i);setTimeout(()=>i.select(),0)}
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,url?8000:2000);
+}
+$('#list').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-copy]');if(!b)return;
+  const u=b.dataset.copy;
+  try{await navigator.clipboard.writeText(u);toast('URLをコピーしました。ブラウザのアドレス欄に貼り付けてください')}
+  catch{toast('自動でコピーできませんでした。下のURLを長押ししてコピーしてください',u)}
+});
 const pickTag=ev=>{const t=ev.target.closest('.card .g[data-g]');if(!t)return;ev.preventDefault();ev.stopPropagation();setGrp(t.dataset.g===grp?'all':t.dataset.g);$('.bar').scrollIntoView({block:'start'})};
 $('#list').addEventListener('click',pickTag);
 $('#list').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')pickTag(ev)});
@@ -274,7 +306,7 @@ const LIVE='https://dkchkwa.github.io/fc-ticket/data.min.json';
 let ticker=null,shownAt='';
 const note=(t,btn)=>{$('#src').textContent=t;$('#live').hidden=!btn};
 function show(j){
-  data=j.entries||[];shownAt=j.checked_at||j.updated_at||'';buildPrefs();
+  data=j.entries||[];shownAt=j.checked_at||j.updated_at||'';
   $('#upd').textContent=shownAt?fmtDT(shownAt):'—';
   render();if(!ticker)ticker=setInterval(render,60000);
 }
