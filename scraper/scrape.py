@@ -157,8 +157,10 @@ def classify(title: str, category: str) -> tuple[str, str]:
         kind = "先々行"
     else:
         kind = "FC先行"
-    if re.search(r"バースデー|FCイベント|会員限定イベント|トーク", title):
-        show = "バースデー/FCイベント"
+    if "バースデー" in title:
+        show = "バースデー"
+    elif re.search(r"FCイベント|ファンクラブイベント|会員限定イベント|トーク", title):
+        show = "FCイベント"
     elif category == "コンサート" or re.search(r"コンサート|ライブ|Live|LIVE|ツアー|Tour", title):
         show = "コンサート"
     else:

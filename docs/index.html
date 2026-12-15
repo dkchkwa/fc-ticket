@@ -138,7 +138,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const WD='日月火水木金土';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const ST=[['active','受付中・受付前'],['open','受付中のみ'],['all','締切済みも表示']];
-const TY=[['all','すべて'],['コンサート','コンサート'],['バースデー/FCイベント','バースデー/FCイベント'],['当日券','当日券']];
+const TY=[['all','すべて'],['コンサート','コンサート'],['バースデー','バースデー'],['FCイベント','FCイベント'],['当日券','当日券']];
+// 公演の種別：バースデーとFCイベントを分ける
+const showType=e=>/バースデー/.test(e.title)?'バースデー':/FCイベント|ファンクラブイベント|会員限定イベント/.test(e.title)?'FCイベント':e.show_type==='バースデー/FCイベント'?'FCイベント':e.show_type;
 // [表示名, 判定に使う文字列, 色, 文字色]
 const GROUPS=[
  ['モーニング娘。',/モーニング娘/,'#e2231a'],['アンジュルム',/アンジュルム/,'#4aa7e6'],['Juice=Juice',/Juice\s*=\s*Juice/i,'#7563ae'],
@@ -154,7 +156,7 @@ const gTag=n=>`<span class="g" role="button" tabindex="0" data-g="${esc(n)}" sty
 const PREFS='東京 北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 神奈川 新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知 三重 滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄'.split(' ');
 const PREF_RE=new RegExp(`[（(【]\\s*(${[...PREFS].sort((a,b)=>b.length-a.length).join('|')})|(${[...PREFS].sort((a,b)=>b.length-a.length).join('|')})[都道府県]`);
 const prefsOf=e=>e._p||(e._p=[...new Set(e.shows.map(x=>{if(x.pref)return x.pref;const m=PREF_RE.exec(x.venue||'');return m?(m[1]||m[2]):null}).filter(Boolean))]);
-let st=store.get('fc.st','active'),ty=store.get('fc.ty','all'),grp=store.get('fc.grp','all'),pref=store.get('fc.pref','all'),mine=store.get('fc.mine',{});
+let st=store.get('fc.st','active'),ty=TY.some(t=>t[0]===store.get('fc.ty','all'))?store.get('fc.ty','all'):'all',grp=store.get('fc.grp','all'),pref=store.get('fc.pref','all'),mine=store.get('fc.mine',{});
 $('#sort').value=store.get('fc.sort','deadline');
 let data=[];
 const opened=new Set();
@@ -221,7 +223,7 @@ function card(e,now){
   </div>
   </summary>
   <div class="body">
-    <div class="tags"><span class="tag">${esc(e.kind)}</span><span class="tag ${s.key==='open'?'st-open':''}">${esc(s.label)}</span><span class="tag">${esc(e.show_type)}</span><span class="tag">掲載 ${esc(fmtD(e.posted))}</span></div>
+    <div class="tags"><span class="tag">${esc(e.kind)}</span><span class="tag ${s.key==='open'?'st-open':''}">${esc(s.label)}</span><span class="tag">${esc(showType(e))}</span><span class="tag">掲載 ${esc(fmtD(e.posted))}</span></div>
     <ul class="shows">${shows}</ul>
     <dl class="facts">${facts.map(f=>`<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
     <div class="links">
@@ -249,7 +251,7 @@ function render(){
     if(st==='active'&&!(k==='open'||k==='soon'||k==='unknown'))return false;
     if(grp!=='all'&&!groupsOf(e).includes(grp))return false;
     if(pref==='none'?prefsOf(e).length:pref!=='all'&&!prefsOf(e).includes(pref))return false;
-    if(ty==='当日券'?!e.kind.startsWith('当日券'):ty!=='all'&&e.show_type!==ty)return false;
+    if(ty==='当日券'?!e.kind.startsWith('当日券'):ty!=='all'&&showType(e)!==ty)return false;
     if(q&&!(e.title+' '+(e.cast||'')+' '+e.shows.map(s=>s.venue).join(' ')).toLowerCase().includes(q))return false;
     return true});
   const firstShow=e=>e.shows.map(s=>s.date).sort()[0]||'9999';
