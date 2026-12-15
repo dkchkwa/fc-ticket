@@ -87,6 +87,14 @@ h2{font-size:18px;line-height:1.4;margin:0 0 4px;font-weight:700}
 #consChip[aria-pressed=true]{background:var(--cons);border-color:var(--cons);color:#2b1d00}
 #consChip{border-color:var(--cons)}
 #watch{margin-top:2px;font-size:13px}
+.sync{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:var(--bg);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,20,60,.25)}
+.sync .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.sync .acts{display:flex;gap:8px;margin-left:auto}
+.sync p{margin:0;flex:1 1 200px;font-size:14px;font-weight:700;line-height:1.4}.sync p small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.sync a,.sync button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:4px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.sync a{background:var(--cons);color:#2b1d00;border:0}
+.sync button{background:transparent;color:var(--bg);border:1.5px solid currentColor}
+body.has-sync main{padding-bottom:130px}
 /* グループの色（ハロー！プロジェクト公式スケジュールの配色を参考） */
 .g{display:inline-flex;align-items:center;font:inherit;font-size:13px;line-height:1;padding:5px 9px;border-radius:999px;border:1.5px solid var(--gc);background:var(--gc);color:var(--gi,#fff);cursor:pointer}
 
@@ -138,6 +146,7 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
   <input type="search" id="q" placeholder="グループ・メンバー・会場で検索" aria-label="検索">
 </div></div>
 
+<div class="sync" id="sync" hidden role="status"><div class="in"><p>検討中の変更が未反映です<small>反映するまで Discord のリマインドは変わりません</small></p><span class="acts"><button type="button" id="syncLater">あとで</button><a id="syncGo" href="#" target="_blank" rel="noopener">GitHubで反映</a></span></div></div>
 <main>
   <div class="list" id="list"><p class="empty">読み込み中…</p></div>
   <details class="src"><summary>このページについて</summary>
@@ -363,9 +372,16 @@ function watchLine(now){
     const body=`このまま「Create」を押すと、検討中リマインドの対象が保存されます。\n\n${names}\n\n<!-- fc-watch ${JSON.stringify(want)} -->\n`;
     const url=`${REPO}/issues/new?title=${encodeURIComponent('検討中リマインドの更新')}&body=${encodeURIComponent(body)}`;
     h+=` <a class="mini" id="watchGo" href="${esc(url)}" target="_blank" rel="noopener">GitHubで反映</a>`;
+    $('#syncGo').href=url;
   }
   $('#watch').innerHTML=h;
-  const go=$('#watchGo');if(go)go.addEventListener('click',()=>{store.set('fc.watchPend',{at:Date.now(),v:want});setTimeout(()=>watchLine(new Date()),0)});
+  // 画面下の帯：未反映のあいだ表示（「あとで」を押したら、次に印を変えるまで隠す）
+  const sig=JSON.stringify(want),bar=!same&&!wait&&store.get('fc.syncLater','')!==sig;
+  $('#sync').hidden=!bar;document.body.classList.toggle('has-sync',bar);
+  const done=()=>{store.set('fc.watchPend',{at:Date.now(),v:want});setTimeout(()=>watchLine(new Date()),0)};
+  const go=$('#watchGo');if(go)go.addEventListener('click',done);
+  $('#syncGo').onclick=done;
+  $('#syncLater').onclick=()=>{store.set('fc.syncLater',sig);watchLine(new Date())};
 }
 function ntfOpen(){
   const c=ntfCur(),pend=store.get('fc.ntfPend',null),v=pend?pend.v:c;
