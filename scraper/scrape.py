@@ -24,6 +24,7 @@ TABLES = {"concert": "コンサート", "event": "イベント"}
 JST = dt.timezone(dt.timedelta(hours=9))
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data.json"
 NOTIFY = OUT.with_name("notify.json")
+WATCHF = OUT.with_name("watch.json")
 HEADERS = {"User-Agent": "Mozilla/5.0 (personal FC ticket list; low-frequency)"}
 WAIT = 1.5  # 1リクエストごとの待ち秒数（サイトに負荷をかけない）
 
@@ -361,6 +362,7 @@ def main() -> None:
         "checked_at": now.isoformat(timespec="minutes"),
         # Discord通知の設定（ページの「通知設定」表示用）
         "notify": json.loads(NOTIFY.read_text("utf-8")) if NOTIFY.exists() else None,
+        "watch": json.loads(WATCHF.read_text("utf-8")) if WATCHF.exists() else None,
         "entries": kept,
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), "utf-8")

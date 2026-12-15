@@ -1,0 +1,31 @@
+name: 検討中リマインド
+
+# 毎朝8時ごろ（日本時間）、検討中のライブのうち締切3日以内のものを Discord に通知する。
+# GitHub の定期実行は遅れることがあるため、7:45 に予約している。
+on:
+  schedule:
+    - cron: "45 22 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 締切が近い検討中のライブをDiscordに通知
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python scraper/notify.py remind

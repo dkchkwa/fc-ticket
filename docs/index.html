@@ -12,7 +12,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0f1521);--ink:light-dark(#101b2e,#e8eef8);--mute:light-dark(#56627a,#a6b2c6);
 --pink:#0061d5;--band:light-dark(#0061d5,#0d2f66);--band-ink:#fff;--soft:light-dark(#eef4fd,#18223a);
---line:light-dark(#d3e0f3,#2b3a55);--hot:light-dark(#c4002f,#ff6b8a);--ok:light-dark(#00745c,#5fd3b4);--card:light-dark(#fff,#172033)}
+--line:light-dark(#d3e0f3,#2b3a55);--hot:light-dark(#c4002f,#ff6b8a);--ok:light-dark(#00745c,#5fd3b4);--card:light-dark(#fff,#172033);--cons:#f5b400;--cons-b:light-dark(#d9a300,#b98a00)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -37,6 +37,7 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:9
 .np .acts .go{background:var(--pink);color:#fff}
 .np .msg{font-size:13px;color:var(--hot)}
 .mini{font:inherit;font-size:13px;min-height:32px;margin-left:6px;padding:2px 12px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
+a.mini{display:inline-flex;align-items:center;text-decoration:none}
 .kpi{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
 .kpi div{display:flex;align-items:baseline;gap:8px}
 .kpi b{font-size:clamp(28px,4vw,40px);line-height:1;font-weight:900}
@@ -79,7 +80,13 @@ main{padding:14px max(4vw,16px) 48px}
 h2{font-size:18px;line-height:1.4;margin:0 0 4px;font-weight:700}
 .ph{display:inline-block;vertical-align:2px;font-size:13px;line-height:1;padding:5px 8px;margin-right:8px;border-radius:6px;background:var(--pink);color:#fff}
 .ph-d{background:var(--ink);color:var(--bg)}
-.gt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.gt .ph{margin:0}
+.gt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}.gt .ph{margin:0}
+.cons{font:inherit;font-size:12px;font-weight:700;line-height:1;min-height:30px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--cons-b);background:transparent;color:var(--mute);cursor:pointer;margin-left:auto}
+.cons[aria-pressed=true]{background:var(--cons);border-color:var(--cons);color:#2b1d00}
+.card.is-cons{box-shadow:inset 0 0 0 2px var(--cons)}
+#consChip[aria-pressed=true]{background:var(--cons);border-color:var(--cons);color:#2b1d00}
+#consChip{border-color:var(--cons)}
+#watch{margin-top:2px;font-size:13px}
 /* グループの色（ハロー！プロジェクト公式スケジュールの配色を参考） */
 .g{display:inline-flex;align-items:center;font:inherit;font-size:13px;line-height:1;padding:5px 9px;border-radius:999px;border:1.5px solid var(--gc);background:var(--gc);color:var(--gi,#fff);cursor:pointer}
 
@@ -106,6 +113,7 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
   <h1>HP! ライブ情報</h1>
   <p class="meta">Hello! Project オフィシャルFCのお知らせから受付記事だけを抽出<br>・ 最終確認 <span id="upd">—</span> <span id="src"></span> <button type="button" id="live" class="mini" hidden>最新を取得</button></p>
   <p class="meta" id="ntf"></p>
+  <p class="meta" id="watch"></p>
   <div class="kpi" id="kpi"></div>
 </div></header>
 <section class="np" id="np" hidden><div>
@@ -119,6 +127,7 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
 <div class="bar"><div class="in">
   <div class="chips" id="stChips" role="group" aria-label="受付状況"></div>
   <div class="chips" id="tyChips" role="group" aria-label="種別"></div>
+  <div class="chips"><button class="chip" type="button" id="consChip" aria-pressed="false">★ 検討中のみ</button></div>
   <select id="grp" aria-label="グループ"></select>
   <select id="pref" aria-label="都道府県"><option value="all">全都道府県</option></select>
   <select id="sort" aria-label="並び順">
@@ -175,7 +184,7 @@ const gTag=n=>`<span class="g" role="button" tabindex="0" data-g="${esc(n)}" sty
 const PREFS='東京 北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 神奈川 新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知 三重 滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄'.split(' ');
 const PREF_RE=new RegExp(`[（(【]\\s*(${[...PREFS].sort((a,b)=>b.length-a.length).join('|')})|(${[...PREFS].sort((a,b)=>b.length-a.length).join('|')})[都道府県]`);
 const prefsOf=e=>e._p||(e._p=[...new Set(e.shows.map(x=>{if(x.pref)return x.pref;const m=PREF_RE.exec(x.venue||'');return m?(m[1]||m[2]):null}).filter(Boolean))]);
-let st=store.get('fc.st','active'),ty=TY.some(t=>t[0]===store.get('fc.ty','all'))?store.get('fc.ty','all'):'all',grp=store.get('fc.grp','all'),pref=store.get('fc.pref','all'),mine=store.get('fc.mine',{});
+let st=store.get('fc.st','active'),ty=TY.some(t=>t[0]===store.get('fc.ty','all'))?store.get('fc.ty','all'):'all',grp=store.get('fc.grp','all'),pref=store.get('fc.pref','all'),mine=store.get('fc.mine',{}),cons=store.get('fc.cons',{}),consOnly=!!store.get('fc.consOnly',false);
 $('#sort').value=store.get('fc.sort','deadline');
 let data=[];
 const opened=new Set();
@@ -230,11 +239,11 @@ function card(e,now){
     :`<span>日程・会場は記事の日程表を参照</span>`;
   const gs=groupsOf(e),g0=gs.length>1?null:GC[gs[0]];
   const dc=g0?`--dc:${g0[2]};--di:${g0[3]||'#fff'}`:`--dc:${MULTI};--di:#fff`;
-  return `<details class="card ${hot?'hot':''} ${g0&&g0[0]==='ハロプロ研修生北海道'?'wh':''} ${s.key==='open'?'st-o':''} ${mine[e.uid]?'done':''}" style="${dc}" data-uid="${esc(e.uid)}" ${opened.has(e.uid)?'open':''}>
+  return `<details class="card ${hot?'hot':''} ${g0&&g0[0]==='ハロプロ研修生北海道'?'wh':''} ${s.key==='open'?'st-o':''} ${mine[e.uid]?'done':''} ${cons[e.uid]?'is-cons':''}" style="${dc}" data-uid="${esc(e.uid)}" ${opened.has(e.uid)?'open':''}>
   <summary class="sum">
   <div class="dl"><span class="lab">${esc(lab)}</span><span class="num">${esc(num)}</span><span class="unit">${esc(unit)}</span><span class="when">${esc(when)}</span></div>
   <div class="head">
-    <div class="gt"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${groupsOf(e).length>=5?'<span class="g" style="--gc:${MULTI};--gi:#fff">Hello! Project 全グループ</span>':groupsOf(e).map(gTag).join('')}</div>
+    <div class="gt"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${groupsOf(e).length>=5?'<span class="g" style="--gc:${MULTI};--gi:#fff">Hello! Project 全グループ</span>':groupsOf(e).map(gTag).join('')}<button type="button" class="cons" data-cons="${esc(e.uid)}" aria-pressed="${!!cons[e.uid]}">${cons[e.uid]?'★':'☆'} 検討中</button></div>
     <h2 title="${esc(e.title)}">${esc(showName(e.title))}</h2>
     <p class="brief">${brief}${mine[e.uid]?'<span class="donetag">申込済み</span>':''}</p>
     <span class="chev" aria-hidden="true"></span>
@@ -267,6 +276,7 @@ function render(){
     const k=e._s.key;
     if(st==='open'&&k!=='open')return false;
     if(st==='active'&&!(k==='open'||k==='soon'||k==='unknown'))return false;
+    if(consOnly&&!cons[e.uid])return false;
     if(grp!=='all'&&!groupsOf(e).includes(grp))return false;
     if(pref==='none'?prefsOf(e).length:pref!=='all'&&!prefsOf(e).includes(pref))return false;
     if(ty==='当日券'?!e.kind.startsWith('当日券'):ty!=='all'&&showType(e)!==ty)return false;
@@ -275,7 +285,10 @@ function render(){
   const firstShow=e=>e.shows.map(s=>s.date).sort()[0]||'9999';
   const dkey=e=>e._s.key==='closed'?Infinity:(e._s.deadline?.getTime()??Infinity);
   rows.sort(sort==='show'?(a,b)=>firstShow(a).localeCompare(firstShow(b)):sort==='posted'?(a,b)=>(b.posted||'').localeCompare(a.posted||''):(a,b)=>dkey(a)-dkey(b)||(b.posted||'').localeCompare(a.posted||''));
-  $('#list').innerHTML=rows.length?rows.map(e=>card(e,now)).join(''):'<p class="empty">条件に合う受付はありません。</p>';
+  $('#list').innerHTML=rows.length?rows.map(e=>card(e,now)).join(''):`<p class="empty">${consOnly&&!Object.keys(cons).length?'検討中の印を付けたライブはありません。カードの「☆ 検討中」で印を付けられます。':'条件に合う受付はありません。'}</p>`;
+  const nc=data.filter(e=>cons[e.uid]).length;
+  $('#consChip').textContent=`★ 検討中のみ（${nc}）`;$('#consChip').setAttribute('aria-pressed',consOnly);
+  watchLine(now);
 }
 
 function chips(el,opts,cur,set){
@@ -306,6 +319,11 @@ $('#list').addEventListener('click',pickTag);
 $('#list').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')pickTag(ev)});
 $('#sort').addEventListener('change',()=>{store.set('fc.sort',$('#sort').value);render()});
 $('#q').addEventListener('input',render);
+$('#consChip').addEventListener('click',()=>{consOnly=!consOnly;store.set('fc.consOnly',consOnly);render()});
+// 検討中の印（カードを開閉させずに切り替え）
+const pickCons=ev=>{const b=ev.target.closest('.cons[data-cons]');if(!b)return;ev.preventDefault();ev.stopPropagation();
+  const u=b.dataset.cons;if(cons[u])delete cons[u];else cons[u]=1;store.set('fc.cons',cons);render()};
+$('#list').addEventListener('click',pickCons,true);
 $('#list').addEventListener('change',ev=>{const c=ev.target.closest('input[data-uid]');if(!c)return;if(c.checked)mine[c.dataset.uid]=1;else delete mine[c.dataset.uid];store.set('fc.mine',mine);render()});
 
 // 1) ページと一緒に置いたデータを表示 → 2) claude.ai のアーティファクト内なら Parallel Search 経由で最新版に差し替え
@@ -326,6 +344,28 @@ function ntfLine(){
   if(pend&&!wait)store.set('fc.ntfPend',null);
   $('#ntf').innerHTML=`🔔 Discord通知：${esc(gl+tl)}${wait?' <b>※変更を反映中</b>':''} <button type="button" class="mini" id="ntfOpen">通知設定</button>`;
   $('#ntfOpen').onclick=ntfOpen;
+}
+// ---- 検討中リマインド（GitHubのIssueで反映 → 毎朝8時、締切3日前からDiscordに通知） ----
+let WATCH=null;
+function watchLine(now){
+  if(!data.length)return;
+  const live=e=>e._s&&e._s.key!=='closed'&&e.apply_end;
+  const want=data.filter(e=>cons[e.uid]&&!mine[e.uid]&&live(e)).map(e=>e.uid).sort();
+  const srv=(WATCH||[]).filter(u=>data.some(e=>e.uid===u&&live(e))).sort();
+  const same=JSON.stringify(want)===JSON.stringify(srv);
+  const pend=store.get('fc.watchPend',null);
+  const wait=!same&&pend&&Date.now()-pend.at<30*60e3&&JSON.stringify(pend.v)===JSON.stringify(want);
+  if(pend&&!wait)store.set('fc.watchPend',null);
+  let h=`⭐ 検討中リマインド：${srv.length}件（毎朝8時・締切3日前から）`;
+  if(wait)h+=' <b>※反映中</b>';
+  else if(!same){
+    const names=data.filter(e=>want.includes(e.uid)).map(e=>`- ${showName(e.title)}（締切 ${fmtD(e.apply_end)}）`).join('\n')||'- なし（リマインドを停止）';
+    const body=`このまま「Create」を押すと、検討中リマインドの対象が保存されます。\n\n${names}\n\n<!-- fc-watch ${JSON.stringify(want)} -->\n`;
+    const url=`${REPO}/issues/new?title=${encodeURIComponent('検討中リマインドの更新')}&body=${encodeURIComponent(body)}`;
+    h+=` <b>※印の変更が未反映（${want.length}件）</b> <a class="mini" id="watchGo" href="${esc(url)}" target="_blank" rel="noopener">GitHubで反映</a>`;
+  }
+  $('#watch').innerHTML=h;
+  const go=$('#watchGo');if(go)go.addEventListener('click',()=>{store.set('fc.watchPend',{at:Date.now(),v:want});setTimeout(()=>watchLine(new Date()),0)});
 }
 function ntfOpen(){
   const c=ntfCur(),pend=store.get('fc.ntfPend',null),v=pend?pend.v:c;
@@ -350,7 +390,10 @@ $('#npGo').addEventListener('click',()=>{store.set('fc.ntfPend',{at:Date.now(),v
 function show(j){
   data=j.entries||[];shownAt=j.checked_at||j.updated_at||'';
   $('#upd').textContent=shownAt?fmtDTT(shownAt):'—';
-  NTF=j.notify||null;ntfLine();
+  NTF=j.notify||null;ntfLine();WATCH=j.watch?j.watch.uids||[]:[];
+  // この端末でまだ印を付けたことがなければ、GitHubに反映済みの検討中リストを取り込む（別の端末で開いたとき用）
+  let fresh=false;try{fresh=localStorage.getItem('fc.cons')===null}catch{}
+  if(fresh&&WATCH.length){cons=Object.fromEntries(WATCH.map(u=>[u,1]));store.set('fc.cons',cons)}
   render();if(!ticker)ticker=setInterval(render,60000);
 }
 function parseLive(r){

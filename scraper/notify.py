@@ -3,7 +3,8 @@
 
   python scraper/notify.py send OLD.json NEW.json   # OLDになかった記事を通知
   python scraper/notify.py set                      # 通知設定ワークフローの入力を保存
-  python scraper/notify.py set-issue                # Issue本文（ISSUE_BODY）の設定を保存
+  python scraper/notify.py set-issue                # Issue本文（ISSUE_BODY）の設定・検討中リストを保存
+  python scraper/notify.py remind                   # 検討中で締切が近いものをリマインド
 
 Discord の Webhook URL は環境変数 DISCORD_WEBHOOK_URL（GitHubのSecret）から読む。
 """
@@ -19,6 +20,8 @@ import requests
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 CONF = DOCS / "notify.json"
+WATCH = DOCS / "watch.json"  # 検討中リマインドの対象（ページの「GitHubで反映」で更新）
+REMIND_DAYS = 3  # 締切の何日前から毎朝リマインドするか
 PAGE = "https://dkchkwa.github.io/fc-ticket/"
 JST = dt.timezone(dt.timedelta(hours=9))
 MAX_ITEMS = 30  # 一度に通知する上限（初回や大量追加で埋まらないように）
@@ -182,6 +185,16 @@ def truthy(v):
     return str(v).strip().lower() in ("true", "1", "yes", "on")
 
 
+def inject(key, value):
+    """ページにすぐ反映されるよう data.json / data.min.json にも書き込む"""
+    for name, kw in (("data.json", {"indent": 1}), ("data.min.json", {"separators": (",", ":")})):
+        p = DOCS / name
+        if p.exists():
+            d = json.loads(p.read_text("utf-8"))
+            d = {**{k: v for k, v in d.items() if k not in (key, "entries")}, key: value, "entries": d.get("entries", [])}
+            p.write_text(json.dumps(d, ensure_ascii=False, **kw), "utf-8")
+
+
 def save_conf(groups, types):
     conf = {
         "groups": [g for g in ALL_GROUPS if g in groups],
@@ -189,13 +202,7 @@ def save_conf(groups, types):
         "updated_at": dt.datetime.now(JST).isoformat(timespec="minutes"),
     }
     CONF.write_text(json.dumps(conf, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    # ページにすぐ反映されるよう data.json / data.min.json にも書き込む
-    for name, kw in (("data.json", {"indent": 1}), ("data.min.json", {"separators": (",", ":")})):
-        p = DOCS / name
-        if p.exists():
-            d = json.loads(p.read_text("utf-8"))
-            d = {**{k: v for k, v in d.items() if k != "entries"}, "notify": conf, "entries": d.get("entries", [])}
-            p.write_text(json.dumps(d, ensure_ascii=False, **kw), "utf-8")
+    inject("notify", conf)
     gl = "、".join(conf["groups"]) or "なし"
     tl = "・".join(conf["types"]) or "なし"
     stop = "" if conf["groups"] and conf["types"] else "\n※この設定では通知は届きません"
@@ -209,16 +216,65 @@ def cmd_set():
     save_conf(groups, TYPES)
 
 
+def save_watch(uids):
+    by = {e["uid"]: e for e in entries(DOCS / "data.json") or []}
+    uids = [u for u in dict.fromkeys(uids) if re.fullmatch(r"[A-Za-z0-9]{6,40}", u)]
+    w = {"uids": uids, "updated_at": dt.datetime.now(JST).isoformat(timespec="minutes")}
+    WATCH.write_text(json.dumps(w, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    inject("watch", w)
+    lines = [f"- {show_name(by[u]['title'])}（締切 {ymd(by[u].get('apply_end')) or '—'}）" for u in uids if u in by]
+    print(f"検討中リマインド: {len(uids)} 件")
+    body = "\n".join(lines) if lines else "対象なし（リマインドを停止）"
+    post({"content": f"⭐ 検討中リマインドを更新しました（{len(uids)}件・毎朝8時・締切{REMIND_DAYS}日前から）\n{body}"[:1990]})
+
+
 def cmd_set_issue():
-    """ページの「GitHubで確定」で作られた Issue 本文から保存"""
+    """ページの「GitHubで確定／反映」で作られた Issue 本文から保存"""
     body = os.environ.get("ISSUE_BODY", "")
+    done = False
     m = re.search(r"<!--\s*fc-notify\s*(\{.*?\})\s*-->", body, re.S)
-    if not m:
-        sys.exit("設定が見つかりません（ページの「GitHubで確定」から作成してください）")
-    v = json.loads(m.group(1))
-    groups = [g for g in v.get("groups", []) if g in ALL_GROUPS]
-    types = [t for t in v.get("types", []) if t in TYPES]
-    save_conf(groups, types)
+    if m:
+        v = json.loads(m.group(1))
+        save_conf([g for g in v.get("groups", []) if g in ALL_GROUPS], [t for t in v.get("types", []) if t in TYPES])
+        done = True
+    m = re.search(r"<!--\s*fc-watch\s*(\[.*?\])\s*-->", body, re.S)
+    if m:
+        save_watch([str(u) for u in json.loads(m.group(1))])
+        done = True
+    if not done:
+        sys.exit("設定が見つかりません（ページのボタンから作成してください）")
+
+
+def cmd_remind():
+    """検討中のライブのうち、締切が REMIND_DAYS 日以内のものを Discord にリマインド"""
+    try:
+        uids = json.loads(WATCH.read_text("utf-8")).get("uids", [])
+    except (OSError, ValueError):
+        uids = []
+    now = dt.datetime.now(JST)
+    hits = []
+    for e in entries(DOCS / "data.json") or []:
+        if e["uid"] not in uids or not e.get("apply_end"):
+            continue
+        end = dt.datetime.fromisoformat(e["apply_end"]).astimezone(JST)
+        days = (end.date() - now.date()).days
+        if end > now and 0 <= days <= REMIND_DAYS:
+            hits.append((end, days, e))
+    print(f"検討中 {len(uids)} 件 / リマインド対象 {len(hits)} 件")
+    if not hits:
+        return
+    hits.sort(key=lambda x: x[0])
+    embeds = []
+    for end, days, e in hits:
+        em = embed(e)
+        left = "本日締切" if days == 0 else "明日締切" if days == 1 else f"締切まであと{days}日"
+        em["title"] = f"【{left}】{show_name(e.get('title', ''))}"[:256]
+        em["description"] = f"⏰ 締切：{end.strftime('%Y/%m/%d')}\n" + em["description"]
+        embeds.append(em)
+    for i in range(0, len(embeds), 10):
+        post({"content": f"⏰ 締切が近い検討中のライブが {len(hits)} 件あります（申込済みにしたら「GitHubで反映」でリマインドを止められます）" if i == 0 else "",
+              "embeds": embeds[i:i + 10]})
+        time.sleep(1)
 
 
 if __name__ == "__main__":
@@ -228,5 +284,7 @@ if __name__ == "__main__":
         cmd_set()
     elif len(sys.argv) >= 2 and sys.argv[1] == "set-issue":
         cmd_set_issue()
+    elif len(sys.argv) >= 2 and sys.argv[1] == "remind":
+        cmd_remind()
     else:
         sys.exit(__doc__)

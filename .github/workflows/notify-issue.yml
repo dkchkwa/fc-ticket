@@ -1,6 +1,6 @@
-name: 通知設定（ページから）
+name: 通知設定・検討中リスト（ページから）
 
-# ページの「通知設定」→「GitHubで確定」で作られた Issue を読み取って保存する。
+# ページの「通知設定」→「GitHubで確定」、検討中の「GitHubで反映」で作られた Issue を読み取って保存する。
 # リポジトリの持ち主が作った Issue だけを処理する。
 on:
   issues:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   save:
-    if: github.event.issue.user.login == github.repository_owner && contains(github.event.issue.body, 'fc-notify')
+    if: github.event.issue.user.login == github.repository_owner && (contains(github.event.issue.body, 'fc-notify') || contains(github.event.issue.body, 'fc-watch'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,7 +35,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add docs/notify.json docs/data.json docs/data.min.json
+          git add docs/notify.json docs/watch.json docs/data.json docs/data.min.json
           git diff --cached --quiet && exit 0
           git commit -m "通知設定を更新"
           git pull --rebase origin main
@@ -47,5 +47,5 @@ jobs:
           NUM: ${{ github.event.issue.number }}
           OK: ${{ job.status }}
         run: |
-          if [ "$OK" = "success" ]; then msg="✅ 通知設定を保存しました。数分でページに反映されます。"; else msg="⚠️ 保存に失敗しました。Actions のログを確認してください。"; fi
+          if [ "$OK" = "success" ]; then msg="✅ 保存しました。数分でページに反映されます。"; else msg="⚠️ 保存に失敗しました。Actions のログを確認してください。"; fi
           gh issue close "$NUM" --repo "$GITHUB_REPOSITORY" --comment "$msg"
