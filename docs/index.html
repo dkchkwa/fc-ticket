@@ -37,7 +37,15 @@ input[type=search]{flex:1 1 180px}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 main{padding:14px max(4vw,16px) 48px}
 .list{display:grid;gap:12px}
-.card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.sum{display:grid;grid-template-columns:112px minmax(0,1fr);cursor:pointer;list-style:none}
+.sum::-webkit-details-marker{display:none}
+.head{padding:12px 44px 12px 16px;position:relative;display:flex;flex-direction:column;justify-content:center}
+.chev{position:absolute;right:14px;top:50%;width:12px;height:12px;margin-top:-9px;border-right:2.5px solid var(--pink);border-bottom:2.5px solid var(--pink);transform:rotate(45deg)}
+.card[open] .chev{transform:rotate(-135deg);margin-top:-3px}
+.brief{margin:0;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px}
+.brief b{color:var(--ink);font-weight:700}
+.donetag{font-size:13px;color:var(--ok);font-weight:700}
 .card.done{opacity:.55}
 .dl{background:var(--soft);padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .dl .lab{font-size:13px;color:var(--mute)}
@@ -45,13 +53,13 @@ main{padding:14px max(4vw,16px) 48px}
 .dl .unit{font-size:13px}
 .dl .when{font-size:13px;margin-top:4px}
 .hot .dl{background:var(--hot);color:#fff}.card.hot .dl .lab,.card.hot .dl .num{color:#fff}
-.open .dl .num{color:var(--pink)}
-.body{padding:12px 16px 14px}
+.st-o .dl .num{color:var(--pink)}
+.body{padding:12px 16px 14px;margin-left:112px;border-top:1px dashed var(--line)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
 .tag{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
 .tag.k{background:var(--pink);color:#fff;border-color:var(--pink)}
 .tag.st-open{background:var(--ok);color:#fff;border-color:var(--ok)}
-h2{font-size:19px;line-height:1.4;margin:4px 0 8px;font-weight:700}
+h2{font-size:18px;line-height:1.4;margin:0 0 4px;font-weight:700}
 .ph{display:inline-block;vertical-align:2px;font-size:13px;line-height:1;padding:5px 8px;margin-right:8px;border-radius:6px;background:var(--pink);color:#fff}
 .ph-d{background:var(--ink);color:var(--bg)}
 .shows{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
@@ -67,8 +75,8 @@ label.mine{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 label.mine input{width:20px;height:20px;accent-color:var(--pink)}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
 details.src{margin-top:28px;font-size:14px;color:var(--mute)}
-@media(max-width:560px){.card{grid-template-columns:1fr}.dl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px;padding:10px 16px;text-align:left}.dl .when{margin:0 0 0 auto}.shows li{grid-template-columns:1fr;gap:0}}
-@media(prefers-reduced-motion:no-preference){.chip,.btn{transition:background .15s}}
+@media(max-width:560px){.sum{grid-template-columns:1fr}.body{margin-left:0}.dl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px;padding:10px 16px;text-align:left}.dl .when{margin:0 0 0 auto}.shows li{grid-template-columns:1fr;gap:0}}
+@media(prefers-reduced-motion:no-preference){.chip,.btn{transition:background .15s}.chev{transition:transform .15s}}
 </style>
 </head>
 <body>
@@ -121,6 +129,7 @@ const TY=[['all','すべて'],['コンサート','コンサート'],['バース�
 let st=store.get('fc.st','active'),ty=store.get('fc.ty','all'),mine=store.get('fc.mine',{});
 $('#sort').value=store.get('fc.sort','deadline');
 let data=[];
+const opened=new Set();
 
 // 表示・日数計算は閲覧環境に関係なく日本時間で行う
 const J=d=>new Date(new Date(d).getTime()+9*36e5);
@@ -163,11 +172,20 @@ function card(e,now){
     ['料金',e.price],['出演',e.cast]].filter(f=>f[1]);
   const g=gcal(e,s);
   const when=s.key==='soon'?'開始 '+fmtDT(e.apply_start):e.kind==='当日券'?fmtD(e.shows.map(x=>x.date).sort().pop()):(e.apply_end?fmtDT(e.apply_end):'');
-  return `<article class="card ${hot?'hot':''} ${s.key==='open'?'open':''} ${mine[e.uid]?'done':''}">
+  const ds=[...new Set(e.shows.map(x=>x.date))].sort(),vs=[...new Set(e.shows.map(x=>x.venue).filter(Boolean))];
+  const brief=ds.length?`<span><b>${esc(fmtD(ds[0]))}</b>${ds.length>1?` 〜 ${esc(fmtD(ds[ds.length-1]))}（${ds.length}日）`:''}</span><span>${esc(vs[0]||'会場は記事参照')}${vs.length>1?` ほか${vs.length-1}会場`:''}</span>`
+    :`<span>日程・会場は記事の日程表を参照</span>`;
+  return `<details class="card ${hot?'hot':''} ${s.key==='open'?'st-o':''} ${mine[e.uid]?'done':''}" data-uid="${esc(e.uid)}" ${opened.has(e.uid)?'open':''}>
+  <summary class="sum">
   <div class="dl"><span class="lab">${esc(lab)}</span><span class="num">${esc(num)}</span><span class="unit">${esc(unit)}</span><span class="when">${esc(when)}</span></div>
+  <div class="head">
+    <h2 title="${esc(e.title)}"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${esc(showName(e.title))}</h2>
+    <p class="brief">${brief}${mine[e.uid]?'<span class="donetag">申込済み</span>':''}</p>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  </summary>
   <div class="body">
     <div class="tags"><span class="tag">${esc(e.kind)}</span><span class="tag ${s.key==='open'?'st-open':''}">${esc(s.label)}</span><span class="tag">${esc(e.show_type)}</span><span class="tag">掲載 ${esc(fmtD(e.posted))}</span></div>
-    <h2 title="${esc(e.title)}"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${esc(showName(e.title))}</h2>
     <ul class="shows">${shows}</ul>
     <dl class="facts">${facts.map(f=>`<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
     <div class="links">
@@ -178,7 +196,7 @@ function card(e,now){
       ${g&&s.key!=='closed'?`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">締切をカレンダーへ</a>`:''}
       <label class="mine"><input type="checkbox" data-uid="${esc(e.uid)}" ${mine[e.uid]?'checked':''}>申込済み</label>
     </div>
-  </div></article>`;
+  </div></details>`;
 }
 
 function render(){
@@ -209,7 +227,7 @@ chips($('#stChips'),ST,st,v=>{st=v;store.set('fc.st',v)});
 chips($('#tyChips'),TY,ty,v=>{ty=v;store.set('fc.ty',v)});
 $('#sort').addEventListener('change',()=>{store.set('fc.sort',$('#sort').value);render()});
 $('#q').addEventListener('input',render);
-$('#list').addEventListener('change',ev=>{const c=ev.target.closest('input[data-uid]');if(!c)return;if(c.checked)mine[c.dataset.uid]=1;else delete mine[c.dataset.uid];store.set('fc.mine',mine);c.closest('.card').classList.toggle('done',c.checked)});
+$('#list').addEventListener('change',ev=>{const c=ev.target.closest('input[data-uid]');if(!c)return;if(c.checked)mine[c.dataset.uid]=1;else delete mine[c.dataset.uid];store.set('fc.mine',mine);render()});
 
 // 1) ページと一緒に置いたデータを表示 → 2) claude.ai のアーティファクト内なら Parallel Search 経由で最新版に差し替え
 const LIVE='https://dkchkwa.github.io/fc-ticket/data.min.json';
@@ -252,6 +270,8 @@ async function live(retried){
   }
 }
 $('#live').addEventListener('click',()=>live(false));
+// 開いたカードは毎分の再描画でも開いたままにする（toggle は伝播しないので捕捉で拾う）
+$('#list').addEventListener('toggle',ev=>{const d=ev.target;if(!d.matches?.('details.card'))return;d.open?opened.add(d.dataset.uid):opened.delete(d.dataset.uid)},true);
 fetch('data.min.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
   show(j);
   if(window.claude){note('保存データを表示中',false);live(false)}
