@@ -30,8 +30,8 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:9
 .kpi span{font-size:14px}
 .bar{position:sticky;top:0;z-index:5;background:var(--soft);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
 .bar .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--pink);background:transparent;color:var(--ink);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font:inherit;font-size:12px;min-height:32px;padding:3px 8px;border-radius:999px;border:1.5px solid var(--pink);background:transparent;color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--pink);color:#fff}
 select,input[type=search]{font:inherit;font-size:16px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px 10px}
 input[type=search]{flex:1 1 180px}
@@ -80,7 +80,6 @@ h2{font-size:18px;line-height:1.4;margin:0 0 4px;font-weight:700}
 .btn{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--pink);text-decoration:none;font-size:14px;font-weight:700;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit}
 .btn.p{background:var(--pink);color:#fff}
 .pair{display:inline-flex}
-.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:42px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--pink)}
 label.mine{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:40px;margin-left:auto;cursor:pointer}
 label.mine input{width:20px;height:20px;accent-color:var(--pink)}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
@@ -107,7 +106,6 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
     <option value="posted">掲載が新しい順</option>
   </select>
   <input type="search" id="q" placeholder="グループ・メンバー・会場で検索" aria-label="検索">
-  <label class="chk" id="chromeWrap" hidden><input type="checkbox" id="chrome">リンクをChromeで開く</label>
 </div></div>
 
 <main>
@@ -186,10 +184,7 @@ function gcal(e,s){
   return `https://calendar.google.com/calendar/render?${p}`;
 }
 
-// Android で「リンクをChromeで開く」がオンなら、Chrome を指定する intent:// リンクに変える
-const ANDROID=/Android/i.test(navigator.userAgent);
-let chromeOn=ANDROID&&store.get('fc.chrome',false);
-const L=u=>{if(!chromeOn||!/^https?:\/\//.test(u))return u;const m=u.match(/^(https?):\/\/(.*)$/);return `intent://${m[2]}#Intent;scheme=${m[1]};package=com.android.chrome;end`};
+const L=u=>u;
 const pair=(u,label,main)=>`<span class="pair"><a class="btn ${main?'p':''}" href="${esc(L(u))}" target="_blank" rel="noopener">${esc(label)}</a></span>`;
 function card(e,now){
   const s=e._s;
@@ -283,8 +278,6 @@ function buildPrefs(now=new Date()){
   $('#pref').value=[...$('#pref').options].some(o=>o.value===pref)?pref:'all';pref=$('#pref').value;
 }
 $('#pref').addEventListener('change',()=>{pref=$('#pref').value;store.set('fc.pref',pref);render()});
-if(ANDROID){$('#chromeWrap').hidden=false;$('#chrome').checked=chromeOn}
-$('#chrome').addEventListener('change',()=>{chromeOn=$('#chrome').checked;store.set('fc.chrome',chromeOn);render()});
 const pickTag=ev=>{const t=ev.target.closest('.card .g[data-g]');if(!t)return;ev.preventDefault();ev.stopPropagation();setGrp(t.dataset.g===grp?'all':t.dataset.g);$('.bar').scrollIntoView({block:'start'})};
 $('#list').addEventListener('click',pickTag);
 $('#list').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')pickTag(ev)});
