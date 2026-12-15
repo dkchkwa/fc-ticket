@@ -24,6 +24,17 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:9
 .meta{margin:0;font-size:14px;opacity:.92}
 .meta a{color:#fff}
 #ntf{margin-top:4px;font-size:13px}
+.np{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.np>div{margin:14px 0 4px;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.np h3{margin:0 0 4px;font-size:16px}.np p{margin:4px 0;font-size:13px;color:var(--mute)}
+.np fieldset{border:0;margin:10px 0 0;padding:0}.np legend{font-weight:700;font-size:14px;margin-bottom:6px}
+.np .opts{display:flex;flex-wrap:wrap;gap:6px}
+.np label{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px 4px 6px;border-radius:999px;border:1.5px solid var(--line);border-left:6px solid var(--gc,var(--line));cursor:pointer;min-height:32px}
+.np input{width:18px;height:18px;accent-color:var(--pink);margin:0}
+.np .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.np .acts button,.np .acts a{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--pink);background:var(--card);color:var(--pink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.np .acts .go{background:var(--pink);color:#fff}
+.np .msg{font-size:13px;color:var(--hot)}
 .mini{font:inherit;font-size:13px;min-height:32px;margin-left:6px;padding:2px 12px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
 .kpi{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
 .kpi div{display:flex;align-items:baseline;gap:8px}
@@ -96,6 +107,13 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
   <p class="meta" id="ntf"></p>
   <div class="kpi" id="kpi"></div>
 </div></header>
+<section class="np" id="np" hidden><div>
+  <h3>🔔 Discord通知の設定</h3>
+  <p>チェックしたグループ・種類の新しい受付だけを Discord に通知します。「GitHubで確定」を押すと GitHub が開くので、そのまま <b>Create</b>（作成）を押すと数分で反映され、Discord に確認メッセージが届きます。</p>
+  <fieldset><legend>グループ</legend><div class="opts" id="npG"></div></fieldset>
+  <fieldset><legend>種類</legend><div class="opts" id="npT"></div></fieldset>
+  <div class="acts"><button type="button" id="npAll">全部チェック</button><button type="button" id="npNone">全部外す</button><a class="go" id="npGo" href="#" target="_blank" rel="noopener">GitHubで確定</a><button type="button" id="npClose">閉じる</button><span class="msg" id="npMsg"></span></div>
+</div></section>
 
 <div class="bar"><div class="in">
   <div class="chips" id="stChips" role="group" aria-label="受付状況"></div>
@@ -293,11 +311,45 @@ $('#list').addEventListener('change',ev=>{const c=ev.target.closest('input[data-
 const LIVE='https://dkchkwa.github.io/fc-ticket/data.min.json';
 let ticker=null,shownAt='';
 const note=(t,btn)=>{$('#src').textContent=t;$('#live').hidden=!btn};
+// ---- Discord通知の設定（GitHubのIssueで確定 → Actionsが保存） ----
+const NT=['コンサート','バースデー','FCイベント','当日券'];
+const REPO='https://github.com/dkchkwa/fc-ticket';
+let NTF=null;
+const ntfCur=()=>({groups:NTF?NTF.groups:GROUPS.map(g=>g[0]),types:NTF&&NTF.types?NTF.types:NT});
+function ntfLine(){
+  const c=ntfCur(),g=c.groups,t=c.types;
+  const gl=g.length>=GROUPS.length?'全グループ':g.length?g.join('、'):'停止中';
+  const tl=t.length>=NT.length?'':`（${t.join('・')}）`;
+  const pend=store.get('fc.ntfPend',null);
+  const wait=pend&&Date.now()-pend.at<30*60e3&&JSON.stringify(pend.v)!==JSON.stringify({groups:g,types:t});
+  if(pend&&!wait)store.set('fc.ntfPend',null);
+  $('#ntf').innerHTML=`🔔 Discord通知：${esc(gl+tl)}${wait?' <b>※変更を反映中</b>':''} <button type="button" class="mini" id="ntfOpen">通知設定</button>`;
+  $('#ntfOpen').onclick=ntfOpen;
+}
+function ntfOpen(){
+  const c=ntfCur(),pend=store.get('fc.ntfPend',null),v=pend?pend.v:c;
+  $('#npG').innerHTML=GROUPS.map(g=>`<label style="--gc:${g[2]==='#ffffff'?'#d8d8d8':g[2]}"><input type="checkbox" data-g="${esc(g[0])}" ${v.groups.includes(g[0])?'checked':''}>${esc(g[0])}</label>`).join('');
+  $('#npT').innerHTML=NT.map(t=>`<label><input type="checkbox" data-t="${esc(t)}" ${v.types.includes(t)?'checked':''}>${esc(t)}</label>`).join('');
+  $('#np').hidden=false;ntfUrl();$('#np').scrollIntoView({block:'nearest'});
+}
+function ntfVal(){return{groups:[...document.querySelectorAll('#npG input:checked')].map(x=>x.dataset.g),types:[...document.querySelectorAll('#npT input:checked')].map(x=>x.dataset.t)}}
+function ntfUrl(){
+  const v=ntfVal(),a=$('#npGo');
+  const gl=v.groups.length?v.groups.join('、'):'なし（通知を停止）',tl=v.types.length?v.types.join('、'):'なし（通知を停止）';
+  const body=`このまま「Create」を押すと通知設定が保存されます。\n\n- 通知するグループ：${gl}\n- 通知する種類：${tl}\n\n<!-- fc-notify ${JSON.stringify(v)} -->\n`;
+  a.href=`${REPO}/issues/new?title=${encodeURIComponent('通知設定の変更')}&body=${encodeURIComponent(body)}`;
+  $('#npMsg').textContent=(!v.groups.length||!v.types.length)?'※この内容だと通知は届きません':'';
+}
+$('#np').addEventListener('change',ntfUrl);
+$('#npAll').onclick=()=>{document.querySelectorAll('#np input').forEach(x=>x.checked=true);ntfUrl()};
+$('#npNone').onclick=()=>{document.querySelectorAll('#np input').forEach(x=>x.checked=false);ntfUrl()};
+$('#npClose').onclick=()=>{$('#np').hidden=true};
+$('#npGo').addEventListener('click',()=>{store.set('fc.ntfPend',{at:Date.now(),v:ntfVal()});ntfLine()});
+
 function show(j){
   data=j.entries||[];shownAt=j.checked_at||j.updated_at||'';
   $('#upd').textContent=shownAt?fmtDTT(shownAt):'—';
-  const n=j.notify,ng=n?n.groups:GROUPS.map(g=>g[0]);
-  $('#ntf').innerHTML=`🔔 Discord通知：${esc(ng.length>=GROUPS.length?'全グループ':ng.length?ng.join('、'):'停止中')} ・ <a href="https://github.com/dkchkwa/fc-ticket/actions/workflows/notify-settings.yml">通知設定を変更</a>`;
+  NTF=j.notify||null;ntfLine();
   render();if(!ticker)ticker=setInterval(render,60000);
 }
 function parseLive(r){

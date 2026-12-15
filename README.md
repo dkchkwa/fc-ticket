@@ -79,9 +79,12 @@ python -m http.server -d docs 8000      # http://localhost:8000 で確認
 2. GitHub のリポジトリ → Settings → Secrets and variables → Actions → New repository secret
    - Name: `DISCORD_WEBHOOK_URL`
    - Secret: コピーしたURL
-3. Actions →「通知設定」→「Run workflow」で通知するグループにチェックして実行（Discord に確認メッセージが届けば設定完了）
+3. ページ（アーティファクト／GitHub Pages）上部の「通知設定」→ グループ・種類にチェック →「GitHubで確定」→ 開いた GitHub の画面で「Create」（作成）
+   - Actions が Issue の内容を保存して Issue を自動で閉じ、Discord に確認メッセージが届けば設定完了
+   - リポジトリの持ち主（自分）が作った Issue だけを処理します
+   - 予備：Actions →「通知設定」→「Run workflow」でもグループを指定できます
 
 - 対象の種類：コンサート・バースデー・FCイベント・当日券
 - 複数グループの公演は、チェックしたグループが1つでも含まれていれば通知
-- 「Run workflow」のチェックは毎回すべて付け直し（初期値は全グループ）
+- 保存後、ページの表示（🔔 Discord通知：…）に反映されるまで数分かかります（それまでは「※変更を反映中」）
 - 届かないとき：Actions の「受付一覧を更新」のログで「新しい受付をDiscordに通知」の行を確認（`DISCORD_WEBHOOK_URL が未設定` と出たら手順2を確認）

@@ -3,6 +3,7 @@
 
   python scraper/notify.py send OLD.json NEW.json   # OLDになかった記事を通知
   python scraper/notify.py set                      # 通知設定ワークフローの入力を保存
+  python scraper/notify.py set-issue                # Issue本文（ISSUE_BODY）の設定を保存
 
 Discord の Webhook URL は環境変数 DISCORD_WEBHOOK_URL（GitHubのSecret）から読む。
 """
@@ -181,11 +182,10 @@ def truthy(v):
     return str(v).strip().lower() in ("true", "1", "yes", "on")
 
 
-def cmd_set():
-    groups = [name for key, name, _, _ in GROUPS if truthy(os.environ.get(f"IN_{key.upper()}", "false"))]
+def save_conf(groups, types):
     conf = {
-        "groups": groups,
-        "types": TYPES,
+        "groups": [g for g in ALL_GROUPS if g in groups],
+        "types": [t for t in TYPES if t in types],
         "updated_at": dt.datetime.now(JST).isoformat(timespec="minutes"),
     }
     CONF.write_text(json.dumps(conf, ensure_ascii=False, indent=1) + "\n", "utf-8")
@@ -196,9 +196,29 @@ def cmd_set():
             d = json.loads(p.read_text("utf-8"))
             d = {**{k: v for k, v in d.items() if k != "entries"}, "notify": conf, "entries": d.get("entries", [])}
             p.write_text(json.dumps(d, ensure_ascii=False, **kw), "utf-8")
-    label = "、".join(groups) if groups else "なし（通知を停止）"
-    print(f"通知するグループ: {label}")
-    post({"content": f"⚙️ 通知設定を更新しました\n通知するグループ：{label}\n通知する種類：{'・'.join(TYPES)}"})
+    gl = "、".join(conf["groups"]) or "なし"
+    tl = "・".join(conf["types"]) or "なし"
+    stop = "" if conf["groups"] and conf["types"] else "\n※この設定では通知は届きません"
+    print(f"通知するグループ: {gl} / 種類: {tl}")
+    post({"content": f"⚙️ 通知設定を更新しました\n通知するグループ：{gl}\n通知する種類：{tl}{stop}"})
+
+
+def cmd_set():
+    """Actions の「通知設定」（手動実行）の入力から保存"""
+    groups = [name for key, name, _, _ in GROUPS if truthy(os.environ.get(f"IN_{key.upper()}", "false"))]
+    save_conf(groups, TYPES)
+
+
+def cmd_set_issue():
+    """ページの「GitHubで確定」で作られた Issue 本文から保存"""
+    body = os.environ.get("ISSUE_BODY", "")
+    m = re.search(r"<!--\s*fc-notify\s*(\{.*?\})\s*-->", body, re.S)
+    if not m:
+        sys.exit("設定が見つかりません（ページの「GitHubで確定」から作成してください）")
+    v = json.loads(m.group(1))
+    groups = [g for g in v.get("groups", []) if g in ALL_GROUPS]
+    types = [t for t in v.get("types", []) if t in TYPES]
+    save_conf(groups, types)
 
 
 if __name__ == "__main__":
@@ -206,5 +226,7 @@ if __name__ == "__main__":
         cmd_send(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 2 and sys.argv[1] == "set":
         cmd_set()
+    elif len(sys.argv) >= 2 and sys.argv[1] == "set-issue":
+        cmd_set_issue()
     else:
         sys.exit(__doc__)
