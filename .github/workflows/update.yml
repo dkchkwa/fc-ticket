@@ -27,9 +27,9 @@ jobs:
       - run: python scraper/scrape.py --pages 2
       - name: 変更があればコミット
         run: |
-          if git diff --quiet docs/data.json; then echo "変更なし"; exit 0; fi
+          if git diff --quiet docs/; then echo "変更なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add docs/data.json
+          git add docs/data.json docs/data.min.json
           git commit -m "data: 受付一覧を更新"
           git push

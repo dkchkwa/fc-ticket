@@ -1,5 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
+ "updated_at": "2026-12-15T09:10+09:00",
+ "checked_at": "2026-12-15T09:39+09:00",
  "entries": [
   {
    "uid": "IQxY1hrpGJ5sniWv",
@@ -1693,6 +1695,5 @@
    "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=IMRtxtX8PZXznNvk",
    "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E3%82%A2%E3%83%B3%E3%82%B8%E3%83%A5%E3%83%AB%E3%83%A0+2026%E7%A7%8B+FINAL%E3%80%80%E9%A2%A8%E6%9E%97%E7%81%AB%E5%B1%B1%E3%83%BB%E6%A5%B5&f=live"
   }
- ],
- "updated_at": "2026-12-15T09:10+09:00"
+ ]
 }

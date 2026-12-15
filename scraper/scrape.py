@@ -331,14 +331,21 @@ def main() -> None:
     kept = [e for e in entries.values() if (e.get("posted") or "9999") >= cutoff]
     kept.sort(key=lambda e: (e.get("posted") or "", e["uid"]), reverse=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"source": BASE + "news_list.php", "entries": kept}
-    if old and [*old.values()] == kept:
-        print("no change")
-        return
-    payload["updated_at"] = now.isoformat(timespec="minutes")
+    changed = not old or [*old.values()] != kept
+    prev = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {}
+    payload = {
+        "source": BASE + "news_list.php",
+        # updated_at: 内容が変わった時刻 / checked_at: 最後に確認した時刻（毎回更新）
+        "updated_at": now.isoformat(timespec="minutes") if changed else prev.get("updated_at"),
+        "checked_at": now.isoformat(timespec="minutes"),
+        "entries": kept,
+    }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), "utf-8")
-    print(f"wrote {len(kept)} entries -> {OUT}")
-
+    # 外部から読み込む用の軽量版（改行・不要項目なし）
+    slim_keys = ("lottery_text", "schedule_text")
+    slim = dict(payload, entries=[{k: v for k, v in e.items() if k not in slim_keys} for e in kept])
+    OUT.with_name("data.min.json").write_text(json.dumps(slim, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    print(f"{'changed' if changed else 'no change'}: {len(kept)} entries -> {OUT}")
 
 if __name__ == "__main__":
     main()

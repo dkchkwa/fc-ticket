@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FCチケット受付一覧</title>
-<meta name="claude:search" content="ファンクラブのチケット受付のお知らせを一覧にしたページ。受付期間・申込締切・公演日・開場/開演時間・会場をカードで並べ、締切の近い順に並べ替えや種別での絞り込み、申込済みのチェックができる。ピンクの帯の見出しと、締切までの残り日数を大きく示す受付スケジュール表。">
+<meta name="claude:search" content="ファンクラブのチケット受付のお知らせを一覧にしたページ。受付期間・申込締切・公演日・開場/開演時間・会場をカードで並べ、締切の近い順に並べ替えや種別での絞り込み、申込済みのチェックができる。ピンクの帯の見出しと、締切までの残り日数を大きく示す受付スケジュール表。開くたびに公開データから最新の一覧を読み込む。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +22,7 @@ header .in,main{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900}
 .meta{margin:0;font-size:14px;opacity:.92}
 .meta a{color:#fff}
+.mini{font:inherit;font-size:13px;min-height:32px;margin-left:6px;padding:2px 12px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
 .kpi{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
 .kpi div{display:flex;align-items:baseline;gap:8px}
 .kpi b{font-size:clamp(28px,4vw,40px);line-height:1;font-weight:900}
@@ -71,7 +72,7 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
 <body>
 <header><div class="in">
   <h1>FCチケット受付一覧</h1>
-  <p class="meta">Hello! Project オフィシャルファンクラブのお知らせ（<a href="https://x.com/ufi_fc">@ufi_fc</a> の告知元）から受付記事だけを抽出 ・ 更新 <span id="upd">—</span></p>
+  <p class="meta">Hello! Project オフィシャルファンクラブのお知らせ（<a href="https://x.com/ufi_fc">@ufi_fc</a> の告知元）から受付記事だけを抽出 ・ 最終確認 <span id="upd">—</span> <span id="src"></span> <button type="button" id="live" class="mini" hidden>最新を取得</button></p>
   <div class="kpi" id="kpi"></div>
 </div></header>
 
@@ -138,7 +139,7 @@ function card(e,now){
   if(s.key==='soon'){const d=Math.ceil((day(s.start)-day(now))/864e5);num=d<=0?'今日':d;unit=d<=0?'受付開始':'日後に開始'}
   else if(s.deadline&&s.key!=='closed'){const d=Math.round((day(s.deadline)-day(now))/864e5);if(d<=0){num=Math.max(0,Math.floor(hrs));unit='時間';lab=e.kind==='当日券'?'当日':'締切まで'}else{num=d;unit='日';lab=e.kind==='当日券'?'公演まで':'締切まで'}}
   const shows=e.shows.length?e.shows.map(x=>`<li><span class="d">${esc(fmtD(x.date))}</span><span>${esc(x.venue||'会場は記事参照')}${x.times.length?`<br><span class="t">${x.times.map(t=>[t.open&&'開場 '+t.open,t.start&&'開演 '+t.start].filter(Boolean).join(' / ')).map(esc).join('　|　')}</span>`:''}</span></li>`).join('')
-    :`<li><span class="d">日程</span><span>${e.images.length?'記事内の日程表（画像）を参照':esc(e.schedule_text.join(' ')||'記事参照')}</span></li>`;
+    :`<li><span class="d">日程</span><span>${e.images.length?'記事内の日程表（画像）を参照':esc((e.schedule_text||[]).join(' ')||'記事参照')}</span></li>`;
   const facts=[
     ['申込期間',e.apply_start||e.apply_end?`${fmtDT(e.apply_start)} 〜 ${fmtDT(e.apply_end)}`:(e.kind==='当日券'?'公演当日に会場で販売':e.apply_text)],
     ['当落確認',e.lottery_start?fmtDT(e.lottery_start)+' 〜':''],
@@ -194,10 +195,50 @@ $('#sort').addEventListener('change',()=>{store.set('fc.sort',$('#sort').value);
 $('#q').addEventListener('input',render);
 $('#list').addEventListener('change',ev=>{const c=ev.target.closest('input[data-uid]');if(!c)return;if(c.checked)mine[c.dataset.uid]=1;else delete mine[c.dataset.uid];store.set('fc.mine',mine);c.closest('.card').classList.toggle('done',c.checked)});
 
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
-  data=j.entries||[];
-  $('#upd').textContent=j.updated_at?fmtDT(j.updated_at):'—';
-  render();setInterval(render,60000);
+// 1) ページと一緒に置いたデータを表示 → 2) claude.ai のアーティファクト内なら Parallel Search 経由で最新版に差し替え
+const LIVE='https://dkchkwa.github.io/fc-ticket/data.min.json';
+let ticker=null,shownAt='';
+const note=(t,btn)=>{$('#src').textContent=t;$('#live').hidden=!btn};
+function show(j){
+  data=j.entries||[];shownAt=j.checked_at||j.updated_at||'';
+  $('#upd').textContent=shownAt?fmtDT(shownAt):'—';
+  render();if(!ticker)ticker=setInterval(render,60000);
+}
+function parseLive(r){
+  const tryJ=t=>{try{return typeof t==='string'?JSON.parse(t):t}catch{return null}};
+  const cands=[r?.payload,...(r?.content||[]).map(c=>c.text)];
+  for(const c of cands){const p=tryJ(c);const fc=p?.results?.[0]?.full_content;const j=fc?tryJ(fc):p;if(j&&Array.isArray(j.entries))return j}
+  return null;
+}
+const MSG={
+  server_not_connected:'Parallel Search が接続されていないため保存データを表示中（claude.ai の設定 → コネクタで接続）',
+  needs_reauth:'Parallel Search の再接続が必要です（claude.ai の設定 → コネクタ）。保存データを表示中',
+  selection_required:'Parallel Search が複数あります。選択してから「最新を取得」を押してください',
+  approval_required:'最新データの取得には許可が必要です。「最新を取得」を押して許可してください',
+  not_in_manifest:'このページでの Parallel Search の利用が許可されていません。保存データを表示中',
+  blocked_by_policy:'このページからは Parallel Search を使えません。保存データを表示中',
+  response_too_large:'データが大きすぎて取得できませんでした。保存データを表示中',
+  parse:'取得したデータを読み取れませんでした。保存データを表示中'
+};
+async function live(retried){
+  const mcp=window.claude?await window.claude.use('mcp').catch(()=>null):null;
+  if(!mcp){note('保存データを表示中（このビューでは最新データを取得できません）',false);return}
+  note('最新データを取得中…',false);
+  try{
+    const r=await mcp.callTool('Parallel Search','web_fetch',{urls:[LIVE+'?t='+Date.now()],full_content:true,objective:'Return the raw JSON document unchanged'},{cache:false});
+    const j=parseLive(r);
+    if(!j)throw{code:'parse'};
+    if((j.checked_at||'')>=shownAt)show(j);
+    note('最新データを表示中',true);
+  }catch(e){
+    if(e?.retryable&&!retried){setTimeout(()=>live(true),(e.retryAfterMs||1500)+Math.random()*1000);return}
+    note(MSG[e?.code]||'最新データを一時的に取得できません。保存データを表示中',true);
+  }
+}
+$('#live').addEventListener('click',()=>live(false));
+fetch('data.min.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+  show(j);
+  if(window.claude){note('保存データを表示中',false);live(false)}
 }).catch(()=>{$('#list').innerHTML='<p class="empty">データを読み込めませんでした。</p>'});
 }
 </script>
