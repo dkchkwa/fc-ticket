@@ -135,7 +135,7 @@ def post(payload):
     if not url:
         print("DISCORD_WEBHOOK_URL が未設定のため通知しません")
         return False
-    payload = {"username": "FCチケット受付一覧", "allowed_mentions": {"parse": []}, **payload}
+    payload = {"username": "FCチケット受付一覧", "avatar_url": PAGE + "icon.png", "allowed_mentions": {"parse": []}, **payload}
     for i in range(4):
         r = requests.post(url, json=payload, timeout=20)
         if r.status_code == 429:  # レート制限
