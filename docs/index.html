@@ -62,6 +62,13 @@ main{padding:14px max(4vw,16px) 48px}
 h2{font-size:18px;line-height:1.4;margin:0 0 4px;font-weight:700}
 .ph{display:inline-block;vertical-align:2px;font-size:13px;line-height:1;padding:5px 8px;margin-right:8px;border-radius:6px;background:var(--pink);color:#fff}
 .ph-d{background:var(--ink);color:var(--bg)}
+.gt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.gt .ph{margin:0}
+/* グループの色（ハロー！プロジェクト公式スケジュールの配色を参考） */
+.g{display:inline-flex;align-items:center;font:inherit;font-size:13px;line-height:1;padding:5px 9px;border-radius:999px;border:1.5px solid var(--gc);background:var(--gc);color:var(--gi,#fff);cursor:pointer}
+button.g{min-height:36px;padding:6px 14px;font-size:14px}
+.gchips.on button.g[aria-pressed=false]{opacity:.35}
+button.g[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--ink)}
+.g-all{--gc:var(--card);--gi:var(--ink);border-color:var(--line)}
 .shows{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
 .shows li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;font-size:15px}
 .shows .d{font-weight:700}
@@ -75,7 +82,7 @@ label.mine{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 label.mine input{width:20px;height:20px;accent-color:var(--pink)}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
 details.src{margin-top:28px;font-size:14px;color:var(--mute)}
-@media(max-width:560px){.sum{grid-template-columns:1fr}.body{margin-left:0}.dl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px;padding:10px 16px;text-align:left}.dl .when{margin:0 0 0 auto}.shows li{grid-template-columns:1fr;gap:0}}
+@media(max-width:560px){.bar{position:static}.sum{grid-template-columns:1fr}.body{margin-left:0}.dl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px;padding:10px 16px;text-align:left}.dl .when{margin:0 0 0 auto}.shows li{grid-template-columns:1fr;gap:0}}
 @media(prefers-reduced-motion:no-preference){.chip,.btn{transition:background .15s}.chev{transition:transform .15s}}
 </style>
 </head>
@@ -89,6 +96,7 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
 <div class="bar"><div class="in">
   <div class="chips" id="stChips" role="group" aria-label="受付状況"></div>
   <div class="chips" id="tyChips" role="group" aria-label="種別"></div>
+  <div class="chips gchips" id="gChips" role="group" aria-label="グループ"></div>
   <select id="sort" aria-label="並び順">
     <option value="deadline">締切が近い順</option>
     <option value="show">公演日順</option>
@@ -126,7 +134,17 @@ const WD='日月火水木金土';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const ST=[['active','受付中・受付前'],['open','受付中のみ'],['all','締切済みも表示']];
 const TY=[['all','すべて'],['コンサート','コンサート'],['バースデー/FCイベント','バースデー/FCイベント'],['当日券','当日券']];
-let st=store.get('fc.st','active'),ty=store.get('fc.ty','all'),mine=store.get('fc.mine',{});
+// [表示名, 判定に使う文字列, 色, 文字色]
+const GROUPS=[
+ ['モーニング娘。',/モーニング娘/,'#e2231a'],['アンジュルム',/アンジュルム/,'#1f8ad3'],['Juice=Juice',/Juice\s*=\s*Juice/i,'#7563ae'],
+ ['つばきファクトリー',/つばきファクトリー/,'#ef8dbf'],['BEYOOOOONDS',/BEYOOOOONDS/i,'#1d9a3e'],['OCHA NORMA',/OCHA\s*NORMA/i,'#f28a1c'],
+ ['ロージークロニクル',/ロージークロニクル/,'#f2cf22','#3a2f00'],['ハロプロ研修生',/(ハロプロ|Hello! Project\s*)研修生(?!北海道)/,'#8dc657','#1f3a0c'],
+ ['ハロプロ研修生北海道',/研修生北海道/,'#ffffff','#22131b'],['OG・その他',null,'#6b6570']];
+const GC=Object.fromEntries(GROUPS.map(g=>[g[0],g]));
+const groupsOf=e=>e._g||(e._g=(()=>{const t=e.title+' '+(e.cast||'');const g=GROUPS.filter(x=>x[1]&&x[1].test(t)).map(x=>x[0]);return g.length?g:['OG・その他']})());
+const gStyle=n=>{const g=GC[n];return `--gc:${g[2]};--gi:${g[3]||'#fff'}${n==='ハロプロ研修生北海道'?';border-color:var(--line)':''}`};
+const gTag=n=>`<span class="g" role="button" tabindex="0" data-g="${esc(n)}" style="${gStyle(n)}" title="${esc(n)}で絞り込む">${esc(n)}</span>`;
+let st=store.get('fc.st','active'),ty=store.get('fc.ty','all'),grp=store.get('fc.grp','all'),mine=store.get('fc.mine',{});
 $('#sort').value=store.get('fc.sort','deadline');
 let data=[];
 const opened=new Set();
@@ -179,7 +197,8 @@ function card(e,now){
   <summary class="sum">
   <div class="dl"><span class="lab">${esc(lab)}</span><span class="num">${esc(num)}</span><span class="unit">${esc(unit)}</span><span class="when">${esc(when)}</span></div>
   <div class="head">
-    <h2 title="${esc(e.title)}"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${esc(showName(e.title))}</h2>
+    <div class="gt"><span class="ph ${phase(e)==='当日券'?'ph-d':''}">${phase(e)}</span>${groupsOf(e).length>=5?'<span class="g" style="--gc:var(--ink);--gi:var(--bg)">Hello! Project 全グループ</span>':groupsOf(e).map(gTag).join('')}</div>
+    <h2 title="${esc(e.title)}">${esc(showName(e.title))}</h2>
     <p class="brief">${brief}${mine[e.uid]?'<span class="donetag">申込済み</span>':''}</p>
     <span class="chev" aria-hidden="true"></span>
   </div>
@@ -210,6 +229,7 @@ function render(){
     const k=e._s.key;
     if(st==='open'&&k!=='open')return false;
     if(st==='active'&&!(k==='open'||k==='soon'||k==='unknown'))return false;
+    if(grp!=='all'&&!groupsOf(e).includes(grp))return false;
     if(ty==='当日券'?!e.kind.startsWith('当日券'):ty!=='all'&&e.show_type!==ty)return false;
     if(q&&!(e.title+' '+(e.cast||'')+' '+e.shows.map(s=>s.venue).join(' ')).toLowerCase().includes(q))return false;
     return true});
@@ -225,6 +245,19 @@ function chips(el,opts,cur,set){
 }
 chips($('#stChips'),ST,st,v=>{st=v;store.set('fc.st',v)});
 chips($('#tyChips'),TY,ty,v=>{ty=v;store.set('fc.ty',v)});
+// グループ：上部のボタン、または一覧のグループタグをタップで絞り込み（もう一度押すと解除）
+function setGrp(v){
+  grp=v;store.set('fc.grp',v);
+  $('#gChips').classList.toggle('on',v!=='all');
+  $('#gChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===v));
+  render();
+}
+$('#gChips').innerHTML=`<button type="button" class="g g-all" data-g="all" aria-pressed="${grp==='all'}">ALL</button>`+GROUPS.map(g=>`<button type="button" class="g" data-g="${esc(g[0])}" style="${gStyle(g[0])}" aria-pressed="${grp===g[0]}">${esc(g[0])}</button>`).join('');
+$('#gChips').classList.toggle('on',grp!=='all');
+$('#gChips').addEventListener('click',ev=>{const b=ev.target.closest('button[data-g]');if(b)setGrp(b.dataset.g===grp?'all':b.dataset.g)});
+const pickTag=ev=>{const t=ev.target.closest('.card .g[data-g]');if(!t)return;ev.preventDefault();ev.stopPropagation();setGrp(t.dataset.g===grp?'all':t.dataset.g);$('.bar').scrollIntoView({block:'start'})};
+$('#list').addEventListener('click',pickTag);
+$('#list').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')pickTag(ev)});
 $('#sort').addEventListener('change',()=>{store.set('fc.sort',$('#sort').value);render()});
 $('#q').addEventListener('input',render);
 $('#list').addEventListener('change',ev=>{const c=ev.target.closest('input[data-uid]');if(!c)return;if(c.checked)mine[c.dataset.uid]=1;else delete mine[c.dataset.uid];store.set('fc.mine',mine);render()});
