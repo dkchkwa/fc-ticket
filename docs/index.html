@@ -34,6 +34,7 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:9
 .chip[aria-pressed=true]{background:var(--pink);color:#fff}
 select,input[type=search]{font:inherit;font-size:16px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px 10px}
 input[type=search]{flex:1 1 180px}
+#grp,#pref{flex:1 1 150px;max-width:260px;border-left:10px solid var(--gc,var(--line))}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 main{padding:14px max(4vw,16px) 48px}
 .list{display:grid;gap:12px}
@@ -65,10 +66,7 @@ h2{font-size:18px;line-height:1.4;margin:0 0 4px;font-weight:700}
 .gt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.gt .ph{margin:0}
 /* グループの色（ハロー！プロジェクト公式スケジュールの配色を参考） */
 .g{display:inline-flex;align-items:center;font:inherit;font-size:13px;line-height:1;padding:5px 9px;border-radius:999px;border:1.5px solid var(--gc);background:var(--gc);color:var(--gi,#fff);cursor:pointer}
-button.g{min-height:36px;padding:6px 14px;font-size:14px}
-.gchips.on button.g[aria-pressed=false]{opacity:.35}
-button.g[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--ink)}
-.g-all{--gc:var(--card);--gi:var(--ink);border-color:var(--line)}
+
 .shows{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
 .shows li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;font-size:15px}
 .shows .d{font-weight:700}
@@ -96,7 +94,8 @@ details.src{margin-top:28px;font-size:14px;color:var(--mute)}
 <div class="bar"><div class="in">
   <div class="chips" id="stChips" role="group" aria-label="受付状況"></div>
   <div class="chips" id="tyChips" role="group" aria-label="種別"></div>
-  <div class="chips gchips" id="gChips" role="group" aria-label="グループ"></div>
+  <select id="grp" aria-label="グループ"></select>
+  <select id="pref" aria-label="都道府県"><option value="all">全都道府県</option></select>
   <select id="sort" aria-label="並び順">
     <option value="deadline">締切が近い順</option>
     <option value="show">公演日順</option>
@@ -144,7 +143,11 @@ const GC=Object.fromEntries(GROUPS.map(g=>[g[0],g]));
 const groupsOf=e=>e._g||(e._g=(()=>{const t=e.title+' '+(e.cast||'');const g=GROUPS.filter(x=>x[1]&&x[1].test(t)).map(x=>x[0]);return g.length?g:['OG・その他']})());
 const gStyle=n=>{const g=GC[n];return `--gc:${g[2]};--gi:${g[3]||'#fff'}${n==='ハロプロ研修生北海道'?';border-color:var(--line)':''}`};
 const gTag=n=>`<span class="g" role="button" tabindex="0" data-g="${esc(n)}" style="${gStyle(n)}" title="${esc(n)}で絞り込む">${esc(n)}</span>`;
-let st=store.get('fc.st','active'),ty=store.get('fc.ty','all'),grp=store.get('fc.grp','all'),mine=store.get('fc.mine',{});
+// 都道府県：東京を先頭に、残りは北から（全国地方公共団体コード順）
+const PREFS='東京 北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 神奈川 新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知 三重 滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄'.split(' ');
+const PREF_RE=new RegExp(`[（(【]\\s*(${[...PREFS].sort((a,b)=>b.length-a.length).join('|')})|(${[...PREFS].sort((a,b)=>b.length-a.length).join('|')})[都道府県]`);
+const prefsOf=e=>e._p||(e._p=[...new Set(e.shows.map(x=>{if(x.pref)return x.pref;const m=PREF_RE.exec(x.venue||'');return m?(m[1]||m[2]):null}).filter(Boolean))]);
+let st=store.get('fc.st','active'),ty=store.get('fc.ty','all'),grp=store.get('fc.grp','all'),pref=store.get('fc.pref','all'),mine=store.get('fc.mine',{});
 $('#sort').value=store.get('fc.sort','deadline');
 let data=[];
 const opened=new Set();
@@ -230,6 +233,7 @@ function render(){
     if(st==='open'&&k!=='open')return false;
     if(st==='active'&&!(k==='open'||k==='soon'||k==='unknown'))return false;
     if(grp!=='all'&&!groupsOf(e).includes(grp))return false;
+    if(pref==='none'?prefsOf(e).length:pref!=='all'&&!prefsOf(e).includes(pref))return false;
     if(ty==='当日券'?!e.kind.startsWith('当日券'):ty!=='all'&&e.show_type!==ty)return false;
     if(q&&!(e.title+' '+(e.cast||'')+' '+e.shows.map(s=>s.venue).join(' ')).toLowerCase().includes(q))return false;
     return true});
@@ -246,15 +250,18 @@ function chips(el,opts,cur,set){
 chips($('#stChips'),ST,st,v=>{st=v;store.set('fc.st',v)});
 chips($('#tyChips'),TY,ty,v=>{ty=v;store.set('fc.ty',v)});
 // グループ：上部のボタン、または一覧のグループタグをタップで絞り込み（もう一度押すと解除）
-function setGrp(v){
-  grp=v;store.set('fc.grp',v);
-  $('#gChips').classList.toggle('on',v!=='all');
-  $('#gChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===v));
-  render();
+function paintGrp(){const g=GC[grp];$('#grp').style.setProperty('--gc',g?g[2]:'var(--line)')}
+function setGrp(v){grp=v;store.set('fc.grp',v);$('#grp').value=v;paintGrp();render()}
+$('#grp').innerHTML='<option value="all">全グループ</option>'+GROUPS.map(g=>`<option value="${esc(g[0])}">${esc(g[0])}</option>`).join('');
+$('#grp').value=GC[grp]?grp:'all';grp=$('#grp').value;paintGrp();
+$('#grp').addEventListener('change',()=>setGrp($('#grp').value));
+// データにある都道府県だけを選択肢にする
+function buildPrefs(){
+  const have=new Set(data.flatMap(prefsOf)),none=data.some(e=>!prefsOf(e).length);
+  $('#pref').innerHTML='<option value="all">全都道府県</option>'+PREFS.filter(p=>have.has(p)).map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')+(none?'<option value="none">不明（日程が画像の公演）</option>':'');
+  $('#pref').value=[...$('#pref').options].some(o=>o.value===pref)?pref:'all';pref=$('#pref').value;
 }
-$('#gChips').innerHTML=`<button type="button" class="g g-all" data-g="all" aria-pressed="${grp==='all'}">ALL</button>`+GROUPS.map(g=>`<button type="button" class="g" data-g="${esc(g[0])}" style="${gStyle(g[0])}" aria-pressed="${grp===g[0]}">${esc(g[0])}</button>`).join('');
-$('#gChips').classList.toggle('on',grp!=='all');
-$('#gChips').addEventListener('click',ev=>{const b=ev.target.closest('button[data-g]');if(b)setGrp(b.dataset.g===grp?'all':b.dataset.g)});
+$('#pref').addEventListener('change',()=>{pref=$('#pref').value;store.set('fc.pref',pref);render()});
 const pickTag=ev=>{const t=ev.target.closest('.card .g[data-g]');if(!t)return;ev.preventDefault();ev.stopPropagation();setGrp(t.dataset.g===grp?'all':t.dataset.g);$('.bar').scrollIntoView({block:'start'})};
 $('#list').addEventListener('click',pickTag);
 $('#list').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')pickTag(ev)});
@@ -267,7 +274,7 @@ const LIVE='https://dkchkwa.github.io/fc-ticket/data.min.json';
 let ticker=null,shownAt='';
 const note=(t,btn)=>{$('#src').textContent=t;$('#live').hidden=!btn};
 function show(j){
-  data=j.entries||[];shownAt=j.checked_at||j.updated_at||'';
+  data=j.entries||[];shownAt=j.checked_at||j.updated_at||'';buildPrefs();
   $('#upd').textContent=shownAt?fmtDT(shownAt):'—';
   render();if(!ticker)ticker=setInterval(render,60000);
 }

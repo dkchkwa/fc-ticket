@@ -166,6 +166,21 @@ def classify(title: str, category: str) -> tuple[str, str]:
     return kind, show
 
 
+PREFS = ("北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 東京 神奈川 新潟 富山 石川 福井 山梨 長野 "
+         "岐阜 静岡 愛知 三重 滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 "
+         "佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄").split()
+_P = "|".join(sorted(PREFS, key=len, reverse=True))  # 「東京」を「京都」より先に当てる
+PREF_RE = re.compile(rf"[（(【]\s*({_P})[都道府県]?|({_P})[都道府県]")
+
+
+def find_pref(text: str | None) -> str | None:
+    """会場欄の「（東京）」「（大阪府大阪市…）」「兵庫県立…」などから都道府県を取り出す。"""
+    if not text:
+        return None
+    m = PREF_RE.search(text)
+    return (m.group(1) or m.group(2)) if m else None
+
+
 def extract_shows(text: str, base_year: int) -> tuple[list[dict], list[str]]:
     """公演情報ブロック（注意事項より前）から日程・開場/開演・会場を拾う。"""
     head = re.split(r"【注意事項】|【受付方法】|【ご注意】|【チケット", text)[0]
@@ -173,6 +188,7 @@ def extract_shows(text: str, base_year: int) -> tuple[list[dict], list[str]]:
     shows: list[dict] = []
     raw: list[str] = []
     venue_default = labeled(head, "会場")
+    pref_default = find_pref(venue_default)
     if venue_default:
         venue_default = re.sub(r"[（(][^）)]{12,}[）)]", "", venue_default).strip()
     in_sched = False
@@ -199,7 +215,9 @@ def extract_shows(text: str, base_year: int) -> tuple[list[dict], list[str]]:
             venue = re.sub(r"[（(][^）)]{12,}[）)]", "", rest).strip() or None
             if venue and pref and pref.group(1) not in venue:
                 venue = f"{venue}（{pref.group(1)}）"
-            shows.append({"date": ds[0].date().isoformat(), "venue": venue or venue_default, "times": []})
+            pref = find_pref(ln) if venue else None
+            shows.append({"date": ds[0].date().isoformat(), "venue": venue or venue_default,
+                          "pref": pref or (pref_default if not venue else find_pref(venue)), "times": []})
         if has_time and shows and not ln.startswith("※"):
             op = re.search(r"開場\s*(\d{1,2})\s*[:：]\s*(\d{2})", ln) or re.search(r"(\d{1,2})\s*[:：]\s*(\d{2})\s*開場", ln)
             st = re.search(r"開演\s*(\d{1,2})\s*[:：]\s*(\d{2})", ln) or re.search(r"(\d{1,2})\s*[:：]\s*(\d{2})\s*開演", ln)
