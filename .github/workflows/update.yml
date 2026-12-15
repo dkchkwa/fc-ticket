@@ -1,0 +1,35 @@
+name: 受付一覧を更新
+
+on:
+  schedule:
+    # 日本時間 6:15〜翌0:15 の毎時15分（UTC表記）。FCの告知は昼〜夕方が多い
+    - cron: "15 21-23,0-15 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scraper/scrape.py --pages 2
+      - name: 変更があればコミット
+        run: |
+          if git diff --quiet docs/data.json; then echo "変更なし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.json
+          git commit -m "data: 受付一覧を更新"
+          git push

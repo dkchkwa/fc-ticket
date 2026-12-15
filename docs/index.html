@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FCチケット受付一覧</title>
+<meta name="claude:search" content="ファンクラブのチケット受付のお知らせを一覧にしたページ。受付期間・申込締切・公演日・開場/開演時間・会場をカードで並べ、締切の近い順に並べ替えや種別での絞り込み、申込済みのチェックができる。ピンクの帯の見出しと、締切までの残り日数を大きく示す受付スケジュール表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1a1016);--ink:light-dark(#22131b,#f7eaf0);--mute:light-dark(#6d5662,#bfa6b2);
+--pink:#e4007f;--band:light-dark(#e4007f,#5c0f38);--band-ink:#fff;--soft:light-dark(#fff0f7,#2a1822);
+--line:light-dark(#f0d3e2,#43293a);--hot:light-dark(#c4002f,#ff6b8a);--ok:light-dark(#00745c,#5fd3b4);--card:light-dark(#fff,#221520)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{background:var(--band);color:var(--band-ink);padding:28px max(4vw,16px) 22px}
+header .in,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900}
+.meta{margin:0;font-size:14px;opacity:.92}
+.meta a{color:#fff}
+.kpi{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.kpi div{display:flex;align-items:baseline;gap:8px}
+.kpi b{font-size:clamp(28px,4vw,40px);line-height:1;font-weight:900}
+.kpi span{font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--soft);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+.bar .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--pink);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pink);color:#fff}
+select,input[type=search]{font:inherit;font-size:16px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px 10px}
+input[type=search]{flex:1 1 180px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+main{padding:14px max(4vw,16px) 48px}
+.list{display:grid;gap:12px}
+.card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.card.done{opacity:.55}
+.dl{background:var(--soft);padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.dl .lab{font-size:13px;color:var(--mute)}
+.dl .num{font-size:34px;font-weight:900;line-height:1}
+.dl .unit{font-size:13px}
+.dl .when{font-size:13px;margin-top:4px}
+.hot .dl{background:var(--hot);color:#fff}.card.hot .dl .lab,.card.hot .dl .num{color:#fff}
+.open .dl .num{color:var(--pink)}
+.body{padding:12px 16px 14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.tag{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
+.tag.k{background:var(--pink);color:#fff;border-color:var(--pink)}
+.tag.st-open{background:var(--ok);color:#fff;border-color:var(--ok)}
+h2{font-size:17px;line-height:1.4;margin:2px 0 8px;font-weight:700}
+.shows{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
+.shows li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;font-size:15px}
+.shows .d{font-weight:700}
+.shows .t{color:var(--mute);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2px 16px;font-size:14px;margin:0 0 10px}
+.facts div{display:flex;gap:8px}.facts dt{color:var(--mute);flex:none;width:5.5em}.facts dd{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--pink);text-decoration:none;font-size:14px;font-weight:700;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit}
+.btn.p{background:var(--pink);color:#fff}
+label.mine{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:40px;margin-left:auto;cursor:pointer}
+label.mine input{width:20px;height:20px;accent-color:var(--pink)}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+details.src{margin-top:28px;font-size:14px;color:var(--mute)}
+@media(max-width:560px){.card{grid-template-columns:1fr}.dl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px;padding:10px 16px;text-align:left}.dl .when{margin:0 0 0 auto}.shows li{grid-template-columns:1fr;gap:0}}
+@media(prefers-reduced-motion:no-preference){.chip,.btn{transition:background .15s}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>FCチケット受付一覧</h1>
+  <p class="meta">Hello! Project オフィシャルファンクラブのお知らせ（<a href="https://x.com/ufi_fc">@ufi_fc</a> の告知元）から受付記事だけを抽出 ・ 更新 <span id="upd">—</span></p>
+  <div class="kpi" id="kpi"></div>
+</div></header>
+
+<div class="bar"><div class="in">
+  <div class="chips" id="stChips" role="group" aria-label="受付状況"></div>
+  <div class="chips" id="tyChips" role="group" aria-label="種別"></div>
+  <select id="sort" aria-label="並び順">
+    <option value="deadline">締切が近い順</option>
+    <option value="show">公演日順</option>
+    <option value="posted">掲載が新しい順</option>
+  </select>
+  <input type="search" id="q" placeholder="グループ・メンバー・会場で検索" aria-label="検索">
+</div></div>
+
+<main>
+  <div class="list" id="list"><p class="empty">読み込み中…</p></div>
+  <details class="src"><summary>このページについて</summary>
+    <p>受付期間・公演日・会場は記事本文から自動で読み取っています。ツアーの全日程が画像で掲載されている記事は「日程表（画像）」から確認してください。申込前に必ず元記事を確認してください。</p>
+  </details>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD='日月火水木金土';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ST=[['active','受付中・受付前'],['open','受付中のみ'],['all','締切済みも表示']];
+const TY=[['all','すべて'],['コンサート','コンサート'],['バースデー/FCイベント','バースデー/FCイベント'],['当日券','当日券']];
+let st=store.get('fc.st','active'),ty=store.get('fc.ty','all'),mine=store.get('fc.mine',{});
+$('#sort').value=store.get('fc.sort','deadline');
+let data=[];
+
+// 表示・日数計算は閲覧環境に関係なく日本時間で行う
+const J=d=>new Date(new Date(d).getTime()+9*36e5);
+const day=d=>{const x=J(d);return Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate())};
+const fmtD=s=>{if(!s)return'';const [y,m,d]=s.slice(0,10).split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${y}/${m}/${d}(${WD[w]})`};
+const fmtDT=s=>{if(!s)return'—';const d=J(s.length>10?s:s+'T00:00:00+09:00');const t=s.length>10?` ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2,'0')}`:'';return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${WD[d.getUTCDay()]})${t}`};
+
+function status(e,now){
+  const ds=e.shows.map(s=>s.date).sort();
+  const last=ds.length?new Date(ds[ds.length-1]+'T23:59:00+09:00'):null;
+  if(e.kind==='当日券'){const dl=last;return{key:dl&&now>dl?'closed':'open',label:'当日販売',deadline:dl}}
+  const a=e.apply_start&&new Date(e.apply_start),b=e.apply_end&&new Date(e.apply_end);
+  if(!b)return{key:'unknown',label:'期間は記事参照',deadline:null};
+  if(a&&now<a)return{key:'soon',label:'受付前',deadline:b,start:a};
+  if(now<=b)return{key:'open',label:'受付中',deadline:b};
+  return{key:'closed',label:'締切済み',deadline:b};
+}
+
+function gcal(e,s){
+  if(!s.deadline)return'';
+  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const end=s.deadline,start=new Date(end.getTime()-30*60000);
+  const p=new URLSearchParams({action:'TEMPLATE',text:`【締切】${e.title.replace(/^.*?([「『])/,'$1')}`,dates:`${z(start)}/${z(end)}`,details:e.url});
+  return `https://calendar.google.com/calendar/render?${p}`;
+}
+
+function card(e,now){
+  const s=e._s;
+  const hrs=s.deadline?(s.deadline-now)/36e5:null;
+  const hot=s.key==='open'&&hrs!==null&&hrs<=72;
+  let num='—',unit='',lab=s.label;
+  if(s.key==='soon'){const d=Math.ceil((day(s.start)-day(now))/864e5);num=d<=0?'今日':d;unit=d<=0?'受付開始':'日後に開始'}
+  else if(s.deadline&&s.key!=='closed'){const d=Math.round((day(s.deadline)-day(now))/864e5);if(d<=0){num=Math.max(0,Math.floor(hrs));unit='時間';lab=e.kind==='当日券'?'当日':'締切まで'}else{num=d;unit='日';lab=e.kind==='当日券'?'公演まで':'締切まで'}}
+  const shows=e.shows.length?e.shows.map(x=>`<li><span class="d">${esc(fmtD(x.date))}</span><span>${esc(x.venue||'会場は記事参照')}${x.times.length?`<br><span class="t">${x.times.map(t=>[t.open&&'開場 '+t.open,t.start&&'開演 '+t.start].filter(Boolean).join(' / ')).map(esc).join('　|　')}</span>`:''}</span></li>`).join('')
+    :`<li><span class="d">日程</span><span>${e.images.length?'記事内の日程表（画像）を参照':esc(e.schedule_text.join(' ')||'記事参照')}</span></li>`;
+  const facts=[
+    ['申込期間',e.apply_start||e.apply_end?`${fmtDT(e.apply_start)} 〜 ${fmtDT(e.apply_end)}`:(e.kind==='当日券'?'公演当日に会場で販売':e.apply_text)],
+    ['当落確認',e.lottery_start?fmtDT(e.lottery_start)+' 〜':''],
+    ['入金締切',e.payment_deadline?fmtDT(e.payment_deadline.slice(0,10)):''],
+    ['料金',e.price],['出演',e.cast]].filter(f=>f[1]);
+  const g=gcal(e,s);
+  const when=s.key==='soon'?'開始 '+fmtDT(e.apply_start):e.kind==='当日券'?fmtD(e.shows.map(x=>x.date).sort().pop()):(e.apply_end?fmtDT(e.apply_end):'');
+  return `<article class="card ${hot?'hot':''} ${s.key==='open'?'open':''} ${mine[e.uid]?'done':''}">
+  <div class="dl"><span class="lab">${esc(lab)}</span><span class="num">${esc(num)}</span><span class="unit">${esc(unit)}</span><span class="when">${esc(when)}</span></div>
+  <div class="body">
+    <div class="tags"><span class="tag k">${esc(e.kind)}</span><span class="tag ${s.key==='open'?'st-open':''}">${esc(s.label)}</span><span class="tag">${esc(e.show_type)}</span><span class="tag">掲載 ${esc(fmtD(e.posted))}</span></div>
+    <h2>${esc(e.title)}</h2>
+    <ul class="shows">${shows}</ul>
+    <dl class="facts">${facts.map(f=>`<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
+    <div class="links">
+      ${e.apply_url?`<a class="btn p" href="${esc(e.apply_url)}" target="_blank" rel="noopener">申込ページ</a>`:''}
+      <a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">お知らせ記事</a>
+      <a class="btn" href="${esc(e.x_search_url)}" target="_blank" rel="noopener">Xの投稿</a>
+      ${e.images.map((u,i)=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">日程表（画像${e.images.length>1?i+1:''}）</a>`).join('')}
+      ${g&&s.key!=='closed'?`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">締切をカレンダーへ</a>`:''}
+      <label class="mine"><input type="checkbox" data-uid="${esc(e.uid)}" ${mine[e.uid]?'checked':''}>申込済み</label>
+    </div>
+  </div></article>`;
+}
+
+function render(){
+  const now=new Date(),q=$('#q').value.trim().toLowerCase(),sort=$('#sort').value;
+  data.forEach(e=>e._s=status(e,now));
+  const open=data.filter(e=>e._s.key==='open'&&e.kind!=='当日券');
+  const hot=open.filter(e=>e._s.deadline&&(e._s.deadline-now)/36e5<=72);
+  const soon=data.filter(e=>e._s.key==='soon');
+  $('#kpi').innerHTML=[[open.length,'件 受付中'],[hot.length,'件 72時間以内に締切'],[soon.length,'件 受付開始前']].map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+  let rows=data.filter(e=>{
+    const k=e._s.key;
+    if(st==='open'&&k!=='open')return false;
+    if(st==='active'&&!(k==='open'||k==='soon'||k==='unknown'))return false;
+    if(ty==='当日券'?!e.kind.startsWith('当日券'):ty!=='all'&&e.show_type!==ty)return false;
+    if(q&&!(e.title+' '+(e.cast||'')+' '+e.shows.map(s=>s.venue).join(' ')).toLowerCase().includes(q))return false;
+    return true});
+  const firstShow=e=>e.shows.map(s=>s.date).sort()[0]||'9999';
+  const dkey=e=>e._s.key==='closed'?Infinity:(e._s.deadline?.getTime()??Infinity);
+  rows.sort(sort==='show'?(a,b)=>firstShow(a).localeCompare(firstShow(b)):sort==='posted'?(a,b)=>(b.posted||'').localeCompare(a.posted||''):(a,b)=>dkey(a)-dkey(b)||(b.posted||'').localeCompare(a.posted||''));
+  $('#list').innerHTML=rows.length?rows.map(e=>card(e,now)).join(''):'<p class="empty">条件に合う受付はありません。</p>';
+}
+
+function chips(el,opts,cur,set){
+  el.innerHTML=opts.map(([v,l])=>`<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('');
+  el.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;set(b.dataset.v);el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+}
+chips($('#stChips'),ST,st,v=>{st=v;store.set('fc.st',v)});
+chips($('#tyChips'),TY,ty,v=>{ty=v;store.set('fc.ty',v)});
+$('#sort').addEventListener('change',()=>{store.set('fc.sort',$('#sort').value);render()});
+$('#q').addEventListener('input',render);
+$('#list').addEventListener('change',ev=>{const c=ev.target.closest('input[data-uid]');if(!c)return;if(c.checked)mine[c.dataset.uid]=1;else delete mine[c.dataset.uid];store.set('fc.mine',mine);c.closest('.card').classList.toggle('done',c.checked)});
+
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  data=j.entries||[];
+  $('#upd').textContent=j.updated_at?fmtDT(j.updated_at):'—';
+  render();setInterval(render,60000);
+}).catch(()=>{$('#list').innerHTML='<p class="empty">データを読み込めませんでした。</p>'});
+}
+</script>
+</body>
+</html>
