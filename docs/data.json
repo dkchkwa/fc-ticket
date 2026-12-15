@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-15T10:15+09:00",
- "checked_at": "2026-12-15T16:55+09:00",
+ "updated_at": "2026-12-15T19:00+09:00",
+ "checked_at": "2026-12-15T19:00+09:00",
  "notify": {
   "groups": [
    "モーニング娘。",
@@ -28,6 +28,153 @@
   "updated_at": null
  },
  "entries": [
+  {
+   "uid": "s2YubXUATNpGX9nZ",
+   "title": "Hello! Project会員の皆様へ、「エムハロイベント vol.14 ～中澤裕子×モーニング娘。'27 野中美希～」当日券予約販売のお知らせ",
+   "posted": "2026-12-15",
+   "category": "イベント",
+   "kind": "当日券予約",
+   "show_type": "イベント",
+   "cast": "中澤裕子×野中美希（モーニング娘。’27）",
+   "apply_start": "2026-12-15T17:00+09:00",
+   "apply_end": "2026-12-21T12:00+09:00",
+   "apply_text": "2026年12月15日（火）17時～12月21日（月）12時",
+   "lottery_start": "2026-12-25T16:00+09:00",
+   "lottery_text": "2026年12月25日（金）16時～2027年1月11日（月祝）20時",
+   "payment_deadline": null,
+   "price": "当日一般席 ￥6,000(税込)",
+   "shows": [
+    {
+     "date": "2027-01-11",
+     "venue": "スタァライト劇場（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "13:10",
+       "start": "13:45"
+      },
+      {
+       "open": "15:40",
+       "start": "16:15"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年1月11日（月祝）",
+    "【公演番号01】開場 13:10/開演 13:45",
+    "【公演番号02】開場 15:40/開演 16:15"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=s2YubXUATNpGX9nZ",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=L6i9nnRs0Wyd8Uy3",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E3%82%A8%E3%83%A0%E3%83%8F%E3%83%AD%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88+vol.14+%EF%BD%9E%E4%B8%AD%E6%BE%A4%E8%A3%95%E5%AD%90%C3%97%E3%83%A2%E3%83%BC%E3%83%8B%E3%83%B3%E3%82%B0%E5%A8%98%E3%80%82%2727+%E9%87%8E%E4%B8%AD%E7%BE%8E%E5%B8%8C%EF%BD%9E&f=live"
+  },
+  {
+   "uid": "mDgbQ3qk4aniK7GN",
+   "title": "つばきファクトリー ゲスト出演「Tokyo Junior Grand Prix 2027」FC先行受付のお知らせ",
+   "posted": "2026-12-15",
+   "category": "イベント",
+   "kind": "FC先行",
+   "show_type": "イベント",
+   "cast": null,
+   "apply_start": "2026-12-15T18:00+09:00",
+   "apply_end": "2026-12-25T17:00+09:00",
+   "apply_text": "2026年12月15日（火）18時～12月25日（金）17時",
+   "lottery_start": "2027-01-08T17:00+09:00",
+   "lottery_text": "2027年1月8日（金）17時～1月14日（木）23時",
+   "payment_deadline": "2027-01-14T23:59+09:00",
+   "price": "¥6,000（税込・ファンクラブ特別価格）",
+   "shows": [
+    {
+     "date": "2027-04-03",
+     "venue": "Hyatt Regency Tokyo（西新宿）センチュリールーム(B1F)",
+     "pref": null,
+     "times": [
+      {
+       "open": null,
+       "start": "12:30"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年4月3日（土） 12:00受付開始／12:30開演 ※15:00終了予定"
+   ],
+   "images": [
+    "https://www.upfc.jp/helloproject/images/upload/images/%E3%82%B3%E3%83%B3%E3%82%B5%E3%83%BC%E3%83%88/2027Tokyo%20Grand%20Prix%E3%83%9B%E3%82%9A%E3%82%B9%E3%82%BF%E3%83%BC%20.png",
+    "https://www.upfc.jp/helloproject/images/upload/images/%E3%82%B3%E3%83%B3%E3%82%B5%E3%83%BC%E3%83%88/2027Tokyo%20Grand%20Prix-part-1.png"
+   ],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=mDgbQ3qk4aniK7GN",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=szTKTRIBT9kLm2RJ",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+Tokyo+Junior+Grand+Prix+2027&f=live"
+  },
+  {
+   "uid": "Lm9PktfKB8xnPE0X",
+   "title": "『Hello! Project 30th Anniversary 「タイム・マシーン XXXX」』FC先行受付のお知らせ",
+   "posted": "2026-12-15",
+   "category": "コンサート",
+   "kind": "FC先行",
+   "show_type": "コンサート",
+   "cast": null,
+   "apply_start": "2026-12-15T17:00+09:00",
+   "apply_end": "2026-12-22T17:00+09:00",
+   "apply_text": "2026年12月15日（火）17時～12月22日（火）17時",
+   "lottery_start": "2026-12-28T15:00+09:00",
+   "lottery_text": "2026年12月28日（月）15時～2027年1月5日（火）23時",
+   "payment_deadline": "2027-01-05T23:59+09:00",
+   "price": "￥7,800（税込・ファンクラブ特別価格）",
+   "shows": [],
+   "schedule_text": [],
+   "images": [
+    "https://www.upfc.jp/helloproject/images/upload/images/%E3%82%B3%E3%83%B3%E3%82%B5%E3%83%BC%E3%83%88/2026.12.15t%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%9E%E3%82%B7%E3%83%BC%E3%83%B3%E5%85%AC%E6%BC%94%E8%A9%B3%E7%B4%B0.jpg"
+   ],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=Lm9PktfKB8xnPE0X",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=utZR0qxV9LAbEwWq",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+Hello%21+Project+30th+Anniversary+%E3%80%8C%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%BB%E3%83%9E%E3%82%B7%E3%83%BC&f=live"
+  },
+  {
+   "uid": "A682wQG9rsDgYUvA",
+   "title": "「Juice=Juice 川嶋美楓バースデーイベント2027」当日券予約販売のお知らせ",
+   "posted": "2026-12-15",
+   "category": "イベント",
+   "kind": "当日券予約",
+   "show_type": "バースデー",
+   "cast": "川嶋美楓（Juice=Juice）",
+   "apply_start": "2026-12-15T17:00+09:00",
+   "apply_end": "2026-12-22T12:00+09:00",
+   "apply_text": "2026年12月15日（火）17時～12月22日（火）12時",
+   "lottery_start": "2026-12-25T16:00+09:00",
+   "lottery_text": "2026年12月25日（金）16時～2027年1月13日（水）20時",
+   "payment_deadline": null,
+   "price": "当日一般席 ￥5,700(税込)",
+   "shows": [
+    {
+     "date": "2027-01-13",
+     "venue": "ヒューリックホール東京（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "16:20",
+       "start": "17:00"
+      },
+      {
+       "open": "18:50",
+       "start": "19:30"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年1月13日（水）",
+    "【公演番号01】開場 16:20/開演 17:00",
+    "【公演番号02】開場 18:50/開演 19:30"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=A682wQG9rsDgYUvA",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=pBix9ymXwdnuZnVR",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+Juice%3DJuice+%E5%B7%9D%E5%B6%8B%E7%BE%8E%E6%A5%93%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882027&f=live"
+  },
   {
    "uid": "IQxY1hrpGJ5sniWv",
    "title": "※12/14更新「つばきファクトリー 小野田紗栞バースデーイベント2026」当日券販売のお知らせ",
