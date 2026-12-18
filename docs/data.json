@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-15T19:00+09:00",
- "checked_at": "2026-12-18T15:57+09:00",
+ "updated_at": "2026-12-18T17:02+09:00",
+ "checked_at": "2026-12-18T17:02+09:00",
  "notify": {
   "groups": [
    "モーニング娘。",
@@ -28,6 +28,53 @@
   "updated_at": null
  },
  "entries": [
+  {
+   "uid": "X8ptxwU3VuMtG1Nq",
+   "title": "★ファンクラブ会員限定イベント★『矢口真里バースデーイベントLevel44～ギャル矢口平成スペシャル～』NEXT先行受付のお知らせ",
+   "posted": "2026-12-18",
+   "category": "イベント",
+   "kind": "NEXT先行",
+   "show_type": "バースデー",
+   "cast": "矢口真里",
+   "apply_start": "2026-12-18T16:00+09:00",
+   "apply_end": "2026-12-24T17:00+09:00",
+   "apply_text": "2026年12月18日（金）16時～2026年12月24日（木）17時",
+   "lottery_start": "2026-12-25T16:00+09:00",
+   "lottery_text": "2026年12月25日（金）16時～2027年1月6日（水）23時",
+   "payment_deadline": "2027-01-06T23:59+09:00",
+   "price": "￥5,000（税込）",
+   "shows": [
+    {
+     "date": "2027-01-30",
+     "venue": "イベントスペース渋谷DAIA",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "13:10",
+       "start": "13:40"
+      },
+      {
+       "open": "15:20",
+       "start": "15:50"
+      },
+      {
+       "open": "17:20",
+       "start": "17:50"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程・会場：2027年1月30日（土）イベントスペース渋谷DAIA（東京都渋谷区道玄坂2-23-12 フォンティスビルB1）",
+    "＜公演番号01＞開場 13：10/開演 13：40",
+    "＜公演番号02＞開場 15：20/開演 15：50",
+    "＜公演番号03＞開場 17：20/開演 17：50"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=X8ptxwU3VuMtG1Nq",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=92dSki347QAWHpKZ",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E7%9F%A2%E5%8F%A3%E7%9C%9F%E9%87%8C%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88Level44%EF%BD%9E%E3%82%AE%E3%83%A3%E3%83%AB%E7%9F%A2%E5%8F%A3%E5%B9%B3%E6%88%90%E3%82%B9%E3%83%9A%E3%82%B7%E3%83%A3%E3%83%AB%EF%BD%9E&f=live"
+  },
   {
    "uid": "s2YubXUATNpGX9nZ",
    "title": "Hello! Project会員の皆様へ、「エムハロイベント vol.14 ～中澤裕子×モーニング娘。'27 野中美希～」当日券予約販売のお知らせ",
