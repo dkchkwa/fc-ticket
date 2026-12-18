@@ -2,30 +2,20 @@
  "source": "https://www.upfc.jp/helloproject/news_list.php",
  "updated_at": "2026-12-18T18:47+09:00",
  "checked_at": "2026-12-18T18:47+09:00",
- "notify": {
-  "groups": [
-   "モーニング娘。",
-   "アンジュルム",
-   "Juice=Juice",
-   "つばきファクトリー",
-   "BEYOOOOONDS",
-   "OCHA NORMA",
-   "ロージークロニクル",
-   "ハロプロ研修生",
-   "ハロプロ研修生北海道",
-   "OG・その他"
-  ],
-  "types": [
-   "コンサート",
-   "バースデー",
-   "FCイベント",
-   "当日券"
-  ],
-  "updated_at": "2026-12-15T12:10+09:00"
- },
  "watch": {
   "uids": [],
   "updated_at": null
+ },
+ "notify": {
+  "groups": [
+   "Juice=Juice",
+   "BEYOOOOONDS"
+  ],
+  "types": [
+   "コンサート",
+   "FCイベント"
+  ],
+  "updated_at": "2026-12-18T19:00+09:00"
  },
  "entries": [
   {
