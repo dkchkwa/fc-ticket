@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-18T18:47+09:00",
- "checked_at": "2026-12-18T20:40+09:00",
+ "updated_at": "2026-12-18T21:52+09:00",
+ "checked_at": "2026-12-18T21:52+09:00",
  "notify": {
   "groups": [
    "Juice=Juice",
@@ -18,6 +18,42 @@
   "updated_at": null
  },
  "entries": [
+  {
+   "uid": "rjXYhazMiXXqvRAL",
+   "title": "『つばきファクトリー BAND LIVE 2027 SPRING 「Blaze Up」』FC先行受付のお知らせ",
+   "posted": "2026-12-18",
+   "category": "コンサート",
+   "kind": "FC先行",
+   "show_type": "コンサート",
+   "cast": "つばきファクトリー",
+   "apply_start": "2026-12-18T21:00+09:00",
+   "apply_end": "2027-01-06T17:00+09:00",
+   "apply_text": "2026年12月18日（金）21時～2027年1月6日（水）17時",
+   "lottery_start": "2027-01-13T15:00+09:00",
+   "lottery_text": "2027年1月13日（水）15時～1月17日（日）23時",
+   "payment_deadline": "2027-01-17T23:59+09:00",
+   "price": "￥8,200（税込・ファンクラブ特別価格）",
+   "shows": [
+    {
+     "date": "2027-03-08",
+     "venue": "①",
+     "pref": null,
+     "times": [
+      {
+       "open": "15:45",
+       "start": "16:30"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年3月8日（月） ①15:45開場／16:30開演 ②18:30開場／19:15開演"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=rjXYhazMiXXqvRAL",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=P7JNQmq9uFeA78Ri",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E3%81%A4%E3%81%B0%E3%81%8D%E3%83%95%E3%82%A1%E3%82%AF%E3%83%88%E3%83%AA%E3%83%BC+BAND+LIVE+2027+SPRING+%E3%80%8CBlaze+U&f=live"
+  },
   {
    "uid": "X8ptxwU3VuMtG1Nq",
    "title": "★ファンクラブ会員限定イベント★『矢口真里バースデーイベントLevel44～ギャル矢口平成スペシャル～』NEXT先行受付のお知らせ",
