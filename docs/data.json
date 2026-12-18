@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-18T17:02+09:00",
- "checked_at": "2026-12-18T17:53+09:00",
+ "updated_at": "2026-12-18T18:47+09:00",
+ "checked_at": "2026-12-18T18:47+09:00",
  "notify": {
   "groups": [
    "モーニング娘。",
@@ -74,6 +74,48 @@
    "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=X8ptxwU3VuMtG1Nq",
    "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=92dSki347QAWHpKZ",
    "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E7%9F%A2%E5%8F%A3%E7%9C%9F%E9%87%8C%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88Level44%EF%BD%9E%E3%82%AE%E3%83%A3%E3%83%AB%E7%9F%A2%E5%8F%A3%E5%B9%B3%E6%88%90%E3%82%B9%E3%83%9A%E3%82%B7%E3%83%A3%E3%83%AB%EF%BD%9E&f=live"
+  },
+  {
+   "uid": "5uL15n2N7fXRax5a",
+   "title": "★ファンクラブ会員限定イベント★「つばきファクトリー 村田結生バースデーイベント2027」開催決定！",
+   "posted": "2026-12-18",
+   "category": "イベント",
+   "kind": "FC先行",
+   "show_type": "バースデー",
+   "cast": "村田結生（つばきファクトリー）",
+   "apply_start": "2026-12-18T18:00+09:00",
+   "apply_end": "2027-01-05T23:00+09:00",
+   "apply_text": "2026年12月18日（金）18時～2027年1月5日（火）23時",
+   "lottery_start": "2027-01-08T12:00+09:00",
+   "lottery_text": "2027年1月8日（金）12時～1月14日（木）23時",
+   "payment_deadline": "2027-01-14T23:59+09:00",
+   "price": "￥4,700（税込）",
+   "shows": [
+    {
+     "date": "2027-03-18",
+     "venue": "スクエア荏原 ひらつかホール（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "16:30",
+       "start": "17:00"
+      },
+      {
+       "open": "18:45",
+       "start": "19:15"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年3月18日（木）",
+    "【公演番号01】開場 16:30/開演 17:00",
+    "【公演番号02】開場 18:45/開演 19:15"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=5uL15n2N7fXRax5a",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=bXZJE9gdd2k7gKTX",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E3%81%A4%E3%81%B0%E3%81%8D%E3%83%95%E3%82%A1%E3%82%AF%E3%83%88%E3%83%AA%E3%83%BC+%E6%9D%91%E7%94%B0%E7%B5%90%E7%94%9F%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882027&f=live"
   },
   {
    "uid": "s2YubXUATNpGX9nZ",
