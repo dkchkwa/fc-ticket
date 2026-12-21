@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-18T21:52+09:00",
- "checked_at": "2026-12-21T16:21+09:00",
+ "updated_at": "2026-12-21T17:59+09:00",
+ "checked_at": "2026-12-21T17:59+09:00",
  "notify": {
   "groups": [
    "Juice=Juice",
@@ -18,6 +18,48 @@
   "updated_at": null
  },
  "entries": [
+  {
+   "uid": "T3kMJJvheLpF0WTX",
+   "title": "「ENPLEX × Hello! Project 名古屋定期イベント」 2/12「ロージークロニクル 小野田華凜・村越彩菜・相馬優芽バースデーイベント2027 in 名古屋」開催決定！",
+   "posted": "2026-12-21",
+   "category": "イベント",
+   "kind": "FC先行",
+   "show_type": "バースデー",
+   "cast": "小野田華凜・村越彩菜・相馬優芽（ロージークロニクル）",
+   "apply_start": "2026-12-21T17:00+09:00",
+   "apply_end": "2027-01-06T12:00+09:00",
+   "apply_text": "2026年12月21日（月）17時～2027年1月6日（水）12時",
+   "lottery_start": "2027-01-08T16:00+09:00",
+   "lottery_text": "2027年1月8日（金）16時～1月14日（木）23時",
+   "payment_deadline": "2027-01-14T23:59+09:00",
+   "price": "全席指定￥4,500（税込・ファンクラブ特別価格）",
+   "shows": [
+    {
+     "date": "2027-02-12",
+     "venue": "ミッドランドスクエア シネマ2（愛知）",
+     "pref": "愛知",
+     "times": [
+      {
+       "open": "17:30",
+       "start": "18:00"
+      },
+      {
+       "open": "19:15",
+       "start": "19:45"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年2月12日（金）",
+    "【公演番号01】開場 17:30/開演 18:00",
+    "【公演番号02】開場 19:15/開演 19:45"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=T3kMJJvheLpF0WTX",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=2gfJ2bRYXvU8Z6jY",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+ENPLEX+%C3%97+Hello%21+Project+%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%AE%9A%E6%9C%9F%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88&f=live"
+  },
   {
    "uid": "rjXYhazMiXXqvRAL",
    "title": "『つばきファクトリー BAND LIVE 2027 SPRING 「Blaze Up」』FC先行受付のお知らせ",
