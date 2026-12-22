@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-21T19:54+09:00",
- "checked_at": "2026-12-22T14:50+09:00",
+ "updated_at": "2026-12-22T16:00+09:00",
+ "checked_at": "2026-12-22T16:00+09:00",
  "notify": {
   "groups": [
    "Juice=Juice",
@@ -18,6 +18,49 @@
   "updated_at": null
  },
  "entries": [
+  {
+   "uid": "Fsjw4mUX9SWq8pbe",
+   "title": "Hello! Project会員の皆様へ、『植村あかりバースデーイベント2026＜大阪公演＞』当日券販売のお知らせ",
+   "posted": "2026-12-22",
+   "category": "イベント",
+   "kind": "当日券",
+   "show_type": "バースデー",
+   "cast": "植村あかり",
+   "apply_start": null,
+   "apply_end": null,
+   "apply_text": null,
+   "lottery_start": null,
+   "lottery_text": null,
+   "payment_deadline": null,
+   "price": "当日一般席 ￥6,000(税込)",
+   "shows": [
+    {
+     "date": "2026-12-24",
+     "venue": "YES THEATER",
+     "pref": "大阪",
+     "times": [
+      {
+       "open": "16:05",
+       "start": "16:30"
+      },
+      {
+       "open": "18:05",
+       "start": "18:30"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●公演日時・会場： 2026年12月24日（木）YES THEATER（大阪府大阪市中央区難波千日前11-6なんばグランド花月ビル）",
+    "＜公演番号01＞開場 16：05/開演 16：30",
+    "＜公演番号02＞開場 18：05/開演 18：30",
+    "各公演開場時間より入場口にて販売いたします。"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=Fsjw4mUX9SWq8pbe",
+   "apply_url": null,
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E6%A4%8D%E6%9D%91%E3%81%82%E3%81%8B%E3%82%8A%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882026%EF%BC%9C%E5%A4%A7%E9%98%AA%E5%85%AC%E6%BC%94%EF%BC%9E&f=live"
+  },
   {
    "uid": "zdXm3wtu3KRuLTYe",
    "title": "Hello! Project会員の皆様へ、『稲場愛香バースデーイベントLv29 ～20代ラストもよろしくね～＜大阪公演＞』当日券予約受付のお知らせ",
