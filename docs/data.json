@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-23T16:00+09:00",
- "checked_at": "2026-12-23T16:00+09:00",
+ "updated_at": "2026-12-23T17:09+09:00",
+ "checked_at": "2026-12-23T17:09+09:00",
  "notify": {
   "groups": [
    "Juice=Juice",
@@ -60,6 +60,44 @@
    "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=hAMj2agJy72jn5X8",
    "apply_url": null,
    "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E7%A8%B2%E5%A0%B4%E6%84%9B%E9%A6%99%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88Lv29+%EF%BD%9E20%E4%BB%A3%E3%83%A9%E3%82%B9%E3%83%88%E3%82%82%E3%82%88%E3%82%8D%E3%81%97%E3%81%8F%E3%81%AD%EF%BD%9E%EF%BC%9C%E6%9D%B1%E4%BA%AC%E5%85%AC%E6%BC%94%EF%BC%9E&f=live"
+  },
+  {
+   "uid": "NpI2akMjLgQ51wzq",
+   "title": "★ファンクラブ会員限定イベント★「Juice=Juice 石山咲良バースデーイベント2027」FC2次受付のお知らせ",
+   "posted": "2026-12-23",
+   "category": "イベント",
+   "kind": "FC2次受付",
+   "show_type": "バースデー",
+   "cast": "石山咲良（Juice=Juice）",
+   "apply_start": "2026-12-23T17:00+09:00",
+   "apply_end": "2027-01-05T23:00+09:00",
+   "apply_text": "2026年12月23日（水）17時～2027年1月5日（火）23時",
+   "lottery_start": "2027-01-07T16:00+09:00",
+   "lottery_text": "2027年1月7日（木）16時～1月13日（水）23時",
+   "payment_deadline": "2027-01-13T23:59+09:00",
+   "price": "￥4,700（税込）",
+   "shows": [
+    {
+     "date": "2027-03-01",
+     "venue": "せたがやイーグレットホール（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "16:05",
+       "start": "16:45"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年3月1日（月）",
+    "【公演番号01】開場 16:05/開演 16:45",
+    "※19:15開演公演の受付はございません。"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=NpI2akMjLgQ51wzq",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=W2aJzebF0tmXXvDU",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+Juice%3DJuice+%E7%9F%B3%E5%B1%B1%E5%92%B2%E8%89%AF%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882027&f=live"
   },
   {
    "uid": "Fsjw4mUX9SWq8pbe",
