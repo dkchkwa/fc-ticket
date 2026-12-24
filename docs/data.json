@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-24T16:01+09:00",
- "checked_at": "2026-12-24T16:01+09:00",
+ "updated_at": "2026-12-24T17:11+09:00",
+ "checked_at": "2026-12-24T17:11+09:00",
  "notify": {
   "groups": [
    "Juice=Juice",
@@ -59,6 +59,90 @@
    "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=txhpn5gP5Bf9bzSk",
    "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=AGEALZ06qihfQBG7",
    "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E6%A4%8D%E6%9D%91%E3%81%82%E3%81%8B%E3%82%8A%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882026%EF%BC%9C%E6%9D%B1%E4%BA%AC%E5%85%AC%E6%BC%94%EF%BC%9E&f=live"
+  },
+  {
+   "uid": "MkiTEijge4fHWgB7",
+   "title": "「アンジュルム 伊勢鈴蘭バースデーイベント2027」当日券予約販売のお知らせ",
+   "posted": "2026-12-24",
+   "category": "イベント",
+   "kind": "当日券予約",
+   "show_type": "バースデー",
+   "cast": "伊勢鈴蘭（アンジュルム）",
+   "apply_start": "2026-12-24T17:00+09:00",
+   "apply_end": "2027-01-06T12:00+09:00",
+   "apply_text": "2026年12月24日（木）17時～2027年1月6日（水）12時",
+   "lottery_start": "2027-01-12T16:00+09:00",
+   "lottery_text": "2027年1月12日（火）16時～1月19日（火）20時",
+   "payment_deadline": null,
+   "price": "当日一般席 ￥5,700(税込)",
+   "shows": [
+    {
+     "date": "2027-01-19",
+     "venue": "ヒューリックホール東京（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "16:20",
+       "start": "17:00"
+      },
+      {
+       "open": "18:50",
+       "start": "19:30"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年1月19日(火)",
+    "【公演番号01】開場 16:20/開演 17:00",
+    "【公演番号02】開場 18:50/開演 19:30"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=MkiTEijge4fHWgB7",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=j4p8iGdK7gMbAqnA",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E3%82%A2%E3%83%B3%E3%82%B8%E3%83%A5%E3%83%AB%E3%83%A0+%E4%BC%8A%E5%8B%A2%E9%88%B4%E8%98%AD%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882027&f=live"
+  },
+  {
+   "uid": "GVz7RVaDVetynxPq",
+   "title": "「BEYOOOOONDS/雨ノ森 川海 清野桃々姫バースデーイベント2027」当日券予約販売のお知らせ",
+   "posted": "2026-12-24",
+   "category": "イベント",
+   "kind": "当日券予約",
+   "show_type": "バースデー",
+   "cast": "清野桃々姫（BEYOOOOONDS/雨ノ森 川海）",
+   "apply_start": "2026-12-24T17:00+09:00",
+   "apply_end": "2027-01-05T23:00+09:00",
+   "apply_text": "2026年12月24日（木）17時～2027年1月5日（火）23時",
+   "lottery_start": "2027-01-08T16:00+09:00",
+   "lottery_text": "2027年1月8日（金）16時～1月15日（金）20時",
+   "payment_deadline": null,
+   "price": "当日一般席 ￥5,700(税込)",
+   "shows": [
+    {
+     "date": "2027-01-15",
+     "venue": "I’MA SHOW（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "16:30",
+       "start": "17:10"
+      },
+      {
+       "open": "18:50",
+       "start": "19:30"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年1月15日（金）",
+    "【公演番号01】開場 16:30/開演 17:10",
+    "【公演番号02】開場 18:50/開演 19:30"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=GVz7RVaDVetynxPq",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=KQR95juBbLdggtry",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+BEYOOOOONDS%2F%E9%9B%A8%E3%83%8E%E6%A3%AE+%E5%B7%9D%E6%B5%B7+%E6%B8%85%E9%87%8E%E6%A1%83%E3%80%85%E5%A7%AB%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882027&f=live"
   },
   {
    "uid": "hAMj2agJy72jn5X8",
