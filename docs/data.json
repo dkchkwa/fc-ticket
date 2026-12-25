@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-25T16:03+09:00",
- "checked_at": "2026-12-25T16:03+09:00",
+ "updated_at": "2026-12-25T17:13+09:00",
+ "checked_at": "2026-12-25T17:13+09:00",
  "notify": {
   "groups": [
    "Juice=Juice",
@@ -66,6 +66,48 @@
    "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E9%A3%AF%E7%AA%AA%E6%98%A5%E8%8F%9C%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF%E3%83%A9%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882027%EF%BD%9E%E9%81%8B%E6%B0%97%E7%88%86%E4%B8%8A%E3%81%8C%E3%82%8A%EF%BD%9E&f=live"
   },
   {
+   "uid": "i8eAwWhhrF0nNAmK",
+   "title": "「モーニング娘。'27 杉原明紗バースデーイベント」当日券予約販売のお知らせ",
+   "posted": "2026-12-25",
+   "category": "イベント",
+   "kind": "当日券予約",
+   "show_type": "バースデー",
+   "cast": "杉原明紗（モーニング娘。’27）",
+   "apply_start": "2026-12-25T17:00+09:00",
+   "apply_end": "2027-01-08T12:00+09:00",
+   "apply_text": "2026年12月25日（金）17時～2027年1月8日（金）12時",
+   "lottery_start": "2027-01-14T16:00+09:00",
+   "lottery_text": "2027年1月14日（木）16時～1月21日（木）20時",
+   "payment_deadline": null,
+   "price": "当日一般席 ￥5,700(税込)",
+   "shows": [
+    {
+     "date": "2027-01-21",
+     "venue": "I’MA SHOW（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "16:30",
+       "start": "17:10"
+      },
+      {
+       "open": "18:50",
+       "start": "19:30"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年1月21日（木）",
+    "【公演番号01】開場 16:30/開演 17:10",
+    "【公演番号02】開場 18:50/開演 19:30"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=i8eAwWhhrF0nNAmK",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=9XpXtbq7JAwA0WAA",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E3%83%A2%E3%83%BC%E3%83%8B%E3%83%B3%E3%82%B0%E5%A8%98%E3%80%82%2727+%E6%9D%89%E5%8E%9F%E6%98%8E%E7%B4%97%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88&f=live"
+  },
+  {
    "uid": "dfJNHqK3BV7HFt1G",
    "title": "Hello! Project会員の皆様へ、★ファンクラブ会員限定イベント★『牧野真莉愛バースデーイベント』NEXT先行受付のお知らせ",
    "posted": "2026-12-25",
@@ -106,6 +148,48 @@
    "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=dfJNHqK3BV7HFt1G",
    "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=WEy4a6qV9Lb5JPdE",
    "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E7%89%A7%E9%87%8E%E7%9C%9F%E8%8E%89%E6%84%9B%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88&f=live"
+  },
+  {
+   "uid": "XPfYspbaLakvgVId",
+   "title": "★ファンクラブ会員限定イベント★「ロージークロニクル 松原ユリヤバースデーイベント2027」FC2次受付のお知らせ",
+   "posted": "2026-12-25",
+   "category": "イベント",
+   "kind": "FC2次受付",
+   "show_type": "バースデー",
+   "cast": "松原ユリヤ（ロージークロニクル）",
+   "apply_start": "2026-12-25T17:00+09:00",
+   "apply_end": "2027-01-06T12:00+09:00",
+   "apply_text": "2026年12月25日（金）17時～2027年1月6日（水）12時",
+   "lottery_start": "2027-01-08T16:00+09:00",
+   "lottery_text": "2027年1月8日（金）16時～1月14日（木）23時",
+   "payment_deadline": "2027-01-14T23:59+09:00",
+   "price": "￥4,700（税込）",
+   "shows": [
+    {
+     "date": "2027-03-02",
+     "venue": "TOKYO FM HALL（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "16:40",
+       "start": "17:10"
+      },
+      {
+       "open": "18:50",
+       "start": "19:20"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年3月2日（火）",
+    "【公演番号01】開場 16:40/開演 17:10",
+    "【公演番号02】開場 18:50/開演 19:20"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=XPfYspbaLakvgVId",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=9x7DzYja1YVNKMJL",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E3%83%AD%E3%83%BC%E3%82%B8%E3%83%BC%E3%82%AF%E3%83%AD%E3%83%8B%E3%82%AF%E3%83%AB+%E6%9D%BE%E5%8E%9F%E3%83%A6%E3%83%AA%E3%83%A4%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882027&f=live"
   },
   {
    "uid": "N8MmSQGY89PL1Ff7",
@@ -149,6 +233,48 @@
    "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=N8MmSQGY89PL1Ff7",
    "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=aGv0nashdTsBGTQ6",
    "x_search_url": "https://x.com/search?q=from%3Aufi_fc+Hello%21+Project%E4%BC%9A%E5%93%A1%E3%81%AE%E7%9A%86%E6%A7%98%E3%81%B8%E3%80%81%E2%98%85%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF%E3%83%A9%E3%83%96%E4%BC%9A%E5%93%A1%E9%99%90%E5%AE%9A%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E2%98%85%E3%80%8E%E7%9F%A2%E5%B3%B6&f=live"
+  },
+  {
+   "uid": "KSuwX6W9XIKaPgdA",
+   "title": "「Juice=Juice 有澤一華バースデーイベント2027」当日券予約販売のお知らせ",
+   "posted": "2026-12-25",
+   "category": "イベント",
+   "kind": "当日券予約",
+   "show_type": "バースデー",
+   "cast": "有澤一華（Juice=Juice）",
+   "apply_start": "2026-12-25T17:00+09:00",
+   "apply_end": "2027-01-07T12:00+09:00",
+   "apply_text": "2026年12月25日（金）17時～2027年1月7日（木）12時",
+   "lottery_start": "2027-01-13T16:00+09:00",
+   "lottery_text": "2027年1月13日（水）16時～1月20日（水）20時",
+   "payment_deadline": null,
+   "price": "当日一般席 ￥5,700(税込)",
+   "shows": [
+    {
+     "date": "2027-01-20",
+     "venue": "有楽町朝日ホール（東京）",
+     "pref": "東京",
+     "times": [
+      {
+       "open": "16:05",
+       "start": "16:40"
+      },
+      {
+       "open": "18:25",
+       "start": "19:00"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年1月20日（水）",
+    "【公演番号01】開場 16:05/開演 16:40",
+    "【公演番号02】開場 18:25/開演 19:00"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=KSuwX6W9XIKaPgdA",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=r4Iqz7pJd8DPU3Ny",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+Juice%3DJuice+%E6%9C%89%E6%BE%A4%E4%B8%80%E8%8F%AF%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%82%A4%E3%83%99%E3%83%B3%E3%83%882027&f=live"
   },
   {
    "uid": "txhpn5gP5Bf9bzSk",
