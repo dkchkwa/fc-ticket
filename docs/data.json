@@ -1,7 +1,7 @@
 {
  "source": "https://www.upfc.jp/helloproject/news_list.php",
- "updated_at": "2026-12-25T18:48+09:00",
- "checked_at": "2026-12-28T18:00+09:00",
+ "updated_at": "2026-12-28T18:59+09:00",
+ "checked_at": "2026-12-28T18:59+09:00",
  "notify": {
   "groups": [
    "Juice=Juice",
@@ -18,6 +18,43 @@
   "updated_at": null
  },
  "entries": [
+  {
+   "uid": "YNRGDVS3gyRpQB85",
+   "title": "「行くぜ！つばきファクトリー公開収録　メジャーデビュー10周年記念SP」FC先行受付のお知らせ",
+   "posted": "2026-12-28",
+   "category": "コンサート",
+   "kind": "FC先行",
+   "show_type": "コンサート",
+   "cast": "つばきファクトリー",
+   "apply_start": "2026-12-28T18:30+09:00",
+   "apply_end": "2027-01-08T18:00+09:00",
+   "apply_text": "2026年12月28日（月）18時30分～2027年1月8日（金）18時",
+   "lottery_start": "2027-01-14T16:00+09:00",
+   "lottery_text": "2027年1月14日（木）16時～1月17日（日）23時",
+   "payment_deadline": "2027-01-17T23:59+09:00",
+   "price": null,
+   "shows": [
+    {
+     "date": "2027-02-22",
+     "venue": "①",
+     "pref": null,
+     "times": [
+      {
+       "open": "14:30",
+       "start": "15:15"
+      }
+     ]
+    }
+   ],
+   "schedule_text": [
+    "●日程：2027年2月22日（月） ①14:30開場/15:15開演 ②17:45開場/18:30開演",
+    "※開場開演時刻は変更となる場合がございます。"
+   ],
+   "images": [],
+   "url": "https://www.upfc.jp/helloproject/news_detail.php?@uid=YNRGDVS3gyRpQB85",
+   "apply_url": "https://www.upfc.jp/helloproject/event/event_info.php?@uid=qDRhmb6qrpLu4mkx",
+   "x_search_url": "https://x.com/search?q=from%3Aufi_fc+%E8%A1%8C%E3%81%8F%E3%81%9C%EF%BC%81%E3%81%A4%E3%81%B0%E3%81%8D%E3%83%95%E3%82%A1%E3%82%AF%E3%83%88%E3%83%AA%E3%83%BC%E5%85%AC%E9%96%8B%E5%8F%8E%E9%8C%B2%E3%80%80%E3%83%A1%E3%82%B8%E3%83%A3%E3%83%BC%E3%83%87%E3%83%93%E3%83%A5%E3%83%BC10%E5%91%A8%E5%B9%B4%E8%A8%98%E5%BF%B5SP&f=live"
+  },
   {
    "uid": "piD09wnTpgGwnqyv",
    "title": "Hello! Project会員の皆様へ、『飯窪春菜ファンクラブイベント2027～運気爆上がり～』当日券予約受付のお知らせ",
